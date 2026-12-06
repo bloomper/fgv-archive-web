@@ -79,7 +79,7 @@ test.describe("The application shell", () => {
 
     const response = await page.request.get("/api/files/00000000-0000-7000-8000-000000000611");
 
-    expect(response.headers()["content-security-policy"]).toContain("sandbox; default-src 'none'");
+    expect(response.headers()["content-security-policy"]).toContain("default-src 'none'; style-src 'unsafe-inline'; sandbox");
     expect(response.headers()["x-content-type-options"]).toBe("nosniff");
   });
 });
