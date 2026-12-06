@@ -56,6 +56,8 @@ export const sharePartsZipHref = (token: string, query: string) =>
   `/api/share/${token}/parts/zip${query ? `?${query}` : ""}`;
 
 export const isPdf = (file: { contentType: string }) => file.contentType === "application/pdf";
+/** An SVG, which is shown as it is (sandboxed by the API and this web), and is its own preview. */
+export const isSvg = (file: { contentType: string }) => file.contentType === "image/svg+xml";
 
 /**
  * A spex as "Title year", e.g. "Ali Baba 2028".
