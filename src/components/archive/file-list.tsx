@@ -1,9 +1,9 @@
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { BookOpen, Download, FileText, Lock } from "lucide-react";
+import { BookOpen, Download, Eye, FileText, Lock } from "lucide-react";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import type { FileFieldsFragment, InstrumentBriefFragment } from "@/gql/graphql";
-import { fileDownloadHref, fileHref, formatBytes, isPdf, type Place, previewHref } from "@/utils/links";
+import { fileDownloadHref, fileHref, fileRawHref, formatBytes, isPdf, isSvg, type Place, previewHref } from "@/utils/links";
 import { formatTransposition, localName } from "@/utils/music";
 
 export type ArchiveFile = FileFieldsFragment;
@@ -38,6 +38,8 @@ export function FileRow({
   const transposition = formatTransposition(file.transposition, locale);
   const instruments = showInstruments ? instrumentsText(file, locale) : null;
   const readable = file.canOpen && isPdf(file);
+  // An SVG opens as it is, in a tab of its own, sandboxed so that it runs nothing
+  const viewable = file.canOpen && isSvg(file);
 
   return (
     <li
@@ -109,6 +111,17 @@ export function FileRow({
               >
                 <BookOpen className="size-4" /> <span className="hidden sm:inline">{t("read")}</span>
               </Link>
+            )}
+            {viewable && (
+              <a
+                href={fileRawHref(file.id, place)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:bg-accent inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm"
+                aria-label={t("viewOf", { title: file.title })}
+              >
+                <Eye className="size-4" /> <span className="hidden sm:inline">{t("view")}</span>
+              </a>
             )}
             <a
               href={fileDownloadHref(file.id, place)}

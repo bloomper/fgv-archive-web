@@ -189,6 +189,8 @@
     "pages": "{count, plural, one {# sida} other {# sidor}}",
     "read": "Läs",
     "readOf": "Läs {title}",
+    "view": "Visa",
+    "viewOf": "Visa {title}",
     "download": "Ladda ner",
     "downloadOf": "Ladda ner {title}",
     "locked": "Låst",

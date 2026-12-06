@@ -189,6 +189,8 @@
     "pages": "{count, plural, one {# page} other {# pages}}",
     "read": "Read",
     "readOf": "Read {title}",
+    "view": "View",
+    "viewOf": "View {title}",
     "download": "Download",
     "downloadOf": "Download {title}",
     "locked": "Locked",

@@ -151,11 +151,30 @@ describe("FileList", () => {
     expect(screen.getByRole("link", { name: `readOf:${JSON.stringify({ title: "Fil f1" })}` })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: `downloadOf:${JSON.stringify({ title: "Fil f2" })}` })).toBeInTheDocument();
     expect(screen.getAllByText("locked").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("link", { name: `viewOf:${JSON.stringify({ title: "Fil f2" })}` })).toBeNull();
     expect(
       instrumentsOf([{ instruments: [instruments[1], instruments[0]] }, { instruments: [instruments[0]] }]).map(
         (i) => i.id
       )
     ).toEqual(["flute", "trumpet"]);
+  });
+});
+
+describe("an SVG file", () => {
+  it("is shown as its own preview and opens as it is in a tab of its own", () => {
+    render(
+      <FileList
+        files={[archiveFile("s1", { extension: "svg", contentType: "image/svg+xml", pages: null, transposition: null })]}
+        place={{ share: "token" }}
+      />
+    );
+
+    const view = screen.getByRole("link", { name: `viewOf:${JSON.stringify({ title: "Fil s1" })}` });
+
+    expect(view).toHaveAttribute("href", "/api/share/token/files/s1");
+    expect(view).toHaveAttribute("target", "_blank");
+    expect(screen.queryByRole("link", { name: `readOf:${JSON.stringify({ title: "Fil s1" })}` })).toBeNull();
+    expect(document.querySelector("img")).toHaveAttribute("src", "/api/share/token/files/s1/preview");
   });
 });
 

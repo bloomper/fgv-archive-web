@@ -18,10 +18,11 @@ const PASSED_HEADERS = [
 ];
 
 /**
- * What a file served on the web's own origin may do: nothing. Added to the API's own policy (both apply), so that an
- * uploaded file that a browser would render, e.g. XML with an XHTML script, can never run here.
+ * What a file served on the web's own origin may do: nothing but use its own inline styles (which an SVG shown as it is
+ * needs). Added to the API's own policy (both apply), so that an uploaded file that a browser would render, e.g. XML
+ * with an XHTML script, can never run here.
  */
-export const FILE_CSP = "sandbox; default-src 'none'";
+export const FILE_CSP = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 
 /**
  * Whether a request that changes something comes from this application's own pages. Route handlers get none of the

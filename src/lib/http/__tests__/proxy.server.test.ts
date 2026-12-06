@@ -66,7 +66,7 @@ describe("streamFromApi", () => {
     expect(response.headers.get("content-range")).toBe("bytes 0-1/10");
     expect(response.headers.get("set-cookie")).toBeNull();
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
-    expect(response.headers.get("content-security-policy")).toBe("sandbox; default-src 'none'");
+    expect(response.headers.get("content-security-policy")).toBe("default-src 'none'; style-src 'unsafe-inline'; sandbox");
   });
 
   it("keeps the server's own policy and adds the web's sandbox, so an XML file cannot run a script", async () => {
@@ -78,7 +78,7 @@ describe("streamFromApi", () => {
 
     const response = await streamFromApi(request(), "/api/files/1");
 
-    expect(response.headers.get("content-security-policy")).toBe("sandbox, sandbox; default-src 'none'");
+    expect(response.headers.get("content-security-policy")).toBe("sandbox, default-src 'none'; style-src 'unsafe-inline'; sandbox");
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
   });
 
