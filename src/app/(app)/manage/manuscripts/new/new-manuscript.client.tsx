@@ -85,7 +85,6 @@ export function NewManuscript({
         <SpexPicker
           value={spex}
           onChange={setSpex}
-          originalsOnly
         />
         {!spex && <p className="text-muted-foreground text-xs">{t("noSpex")}</p>}
       </div>
