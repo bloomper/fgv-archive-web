@@ -1173,6 +1173,31 @@ const resolvers = {
     );
     return { versionPublish: { id, published } };
   },
+  UnpublishedVersions: (persona) => {
+    requireEditor(persona);
+    return {
+      unpublishedVersions: state.versions
+        .filter((v) => !v.published && !versionTrashed(v))
+        .map((v) => versionView(persona, v)),
+    };
+  },
+  VersionsPublish: (persona, { ids, kind }) => {
+    requireEditor(persona);
+
+    const chosen = ids ? ids.map(findVersion) : state.versions;
+    let count = 0;
+
+    for (const v of new Set(chosen)) {
+      if (!v.published && !versionTrashed(v) && (!kind || v.kind === kind)) {
+        v.published = true;
+        v.publishedAt = new Date().toISOString();
+        audit(persona, "PUBLISH", "VERSION", v.id, `Publicerade ${v.label}`);
+        count++;
+      }
+    }
+    state.versionsPublished = [...(state.versionsPublished ?? []), { ids: ids ?? null, kind: kind ?? null }];
+    return { versionsPublish: count };
+  },
   VersionRecommend: (persona, { id, recommended }) => {
     requireEditor(persona);
 
@@ -1869,6 +1894,7 @@ async function handle(req, res, chunks) {
       JSON.stringify({
         uploads: state.uploads.size,
         fileAdds: state.fileAdds,
+        versionsPublished: state.versionsPublished ?? [],
         fileUpdates: state.fileUpdates,
         accessRequests: state.accessRequests,
         shareLinks: state.shareLinks.map(({ token, ...link }) => ({ ...link, tokenLength: token.length })),

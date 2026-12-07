@@ -15,6 +15,7 @@ import {
   House,
   KeyRound,
   Library,
+  Eye,
   Link2,
   type LucideIcon,
   Music,
@@ -84,6 +85,7 @@ export function CommandPalette({ roles, documentKinds = [] }: { roles: Role[]; d
     if (isEditor(roles)) {
       navigationEntries.push(
         { id: "missing", label: t("Nav.missing"), href: "/manage/missing", icon: FileQuestion },
+        { id: "publish", label: t("Nav.publish"), href: "/manage/publish", icon: Eye },
         { id: "share-links", label: t("Nav.shareLinks"), href: "/manage/share-links", icon: Link2 },
         { id: "access-requests", label: t("Nav.accessRequests"), href: "/manage/access-requests", icon: KeyRound },
         { id: "trash", label: t("Nav.trash"), href: "/manage/trash", icon: Trash2 },

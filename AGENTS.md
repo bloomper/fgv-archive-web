@@ -126,6 +126,10 @@ The theme, the shadcn components and the application shell come from `@bloomper/
 - **The change log** (`ChangeLog`, `RecordHistory`) is Spexify's; record kinds and their pages are in
   `src/app/(app)/manage/audit/links.ts`.
 - **Editors** work under `/manage` and on `/versions/[id]/edit`, **admins** under `/admin`.
+- **Publishing many at once** (`/manage/publish`, after a migration): `unpublishedVersions`, documents' and
+  arrangements' apart, each with checkboxes; `versionsPublish(ids, kind)` publishes the selected, or with null ids every
+  unpublished one of the kind, as `versionPublish` would each. Documents and arrangements are shown once they have a
+  published version, so versions are all there is to publish.
 - **Command palette** (`CommandPalette`, Cmd/Ctrl+K, as in Spexregister and Nyuppsättning): the sidebar's pages for the
   user's roles, _new manuscript_, and a search of the archive for what was typed. The reader leaves Ctrl/Cmd keys alone.
 

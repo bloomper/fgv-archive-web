@@ -102,6 +102,7 @@
     "manage": "Redigera",
     "newManuscript": "Nytt dokument",
     "missing": "Saknat material",
+    "publish": "Publicera",
     "shareLinks": "Mina delningslänkar",
     "accessRequests": "Åtkomstförfrågningar",
     "trash": "Papperskorgen",
@@ -622,6 +623,23 @@
     "emptyTitle": "Töm papperskorgen?",
     "emptyText": "Allt i papperskorgen raderas med sina filer. Det går inte att ångra.",
     "emptied": "Papperskorgen är tömd"
+  },
+  "BulkPublish": {
+    "title": "Publicera",
+    "description": "Opublicerade versioner av dokument och arrangemang, till exempel efter en import: publicera några eller alla på en gång.",
+    "documents": "Dokument",
+    "arrangements": "Arrangemang",
+    "none": "Inget att publicera.",
+    "selectAll": "Markera alla",
+    "select": "Markera {label}",
+    "publishSelected": "Publicera markerade ({count})",
+    "publishAll": "Publicera alla opublicerade ({count})",
+    "confirmSelected": "Publicera {count, plural, one {# version} other {# versioner}}?",
+    "confirmAll": "Publicera alla {count, plural, one {# opublicerad version} other {# opublicerade versioner}}?",
+    "confirmText": "Användarna ser dem direkt (filerna i en begränsad version öppnar fortfarande bara redaktörer och delningslänkar). Var och en kan avpubliceras igen på sin egen sida.",
+    "publish": "Publicera",
+    "published": "{count, plural, one {# version publicerad} other {# versioner publicerade}}",
+    "restricted": "Begränsad"
   },
   "AdminSettings": {
     "title": "Inställningar",

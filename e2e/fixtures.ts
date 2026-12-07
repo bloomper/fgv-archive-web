@@ -66,6 +66,7 @@ export const test = base.extend<{
 
 type MockState = {
   uploads: number;
+  versionsPublished: { ids: string[] | null; kind: string | null }[];
   fileAdds: {
     versionId: string;
     uploadId: string;

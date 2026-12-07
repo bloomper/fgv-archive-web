@@ -21,6 +21,7 @@ const READING = [
 const EDITING = [
   `/versions/${uuidOf(511)}/edit`,
   "/manage/missing",
+  "/manage/publish",
   "/manage/share-links",
   "/manage/trash",
   "/manage/audit",

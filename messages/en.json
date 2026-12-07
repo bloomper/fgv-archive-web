@@ -102,6 +102,7 @@
     "manage": "Editing",
     "newManuscript": "New document",
     "missing": "Missing material",
+    "publish": "Publish",
     "shareLinks": "My share links",
     "accessRequests": "Access requests",
     "trash": "Trash",
@@ -622,6 +623,23 @@
     "emptyTitle": "Empty the trash?",
     "emptyText": "Everything in the trash is deleted with its files. This cannot be undone.",
     "emptied": "The trash is emptied"
+  },
+  "BulkPublish": {
+    "title": "Publish",
+    "description": "Unpublished versions of documents and arrangements, e.g. after an import: publish some or all at once.",
+    "documents": "Documents",
+    "arrangements": "Arrangements",
+    "none": "Nothing to publish.",
+    "selectAll": "Select all",
+    "select": "Select {label}",
+    "publishSelected": "Publish selected ({count})",
+    "publishAll": "Publish all unpublished ({count})",
+    "confirmSelected": "Publish {count, plural, one {# version} other {# versions}}?",
+    "confirmAll": "Publish all {count, plural, one {# unpublished version} other {# unpublished versions}}?",
+    "confirmText": "Users see them at once (the files of a restricted version still open only for editors and share links). Each can be unpublished again on its own page.",
+    "publish": "Publish",
+    "published": "{count, plural, one {# version published} other {# versions published}}",
+    "restricted": "Restricted"
   },
   "AdminSettings": {
     "title": "Settings",
