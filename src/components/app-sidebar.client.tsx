@@ -81,6 +81,7 @@ export function AppSidebar({ roles, accountUrl, documentKinds = [], ...props }: 
         items: [
           { title: t("Nav.newManuscript"), url: "/manage/manuscripts/new" },
           { title: t("Nav.missing"), url: "/manage/missing" },
+          { title: t("Nav.publish"), url: "/manage/publish" },
           { title: t("Nav.shareLinks"), url: "/manage/share-links" },
           { title: t("Nav.accessRequests"), url: "/manage/access-requests" },
           { title: t("Nav.trash"), url: "/manage/trash" },

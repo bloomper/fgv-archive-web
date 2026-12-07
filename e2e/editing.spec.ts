@@ -242,4 +242,23 @@ test.describe("Editing", () => {
     );
     await expect(page.getByRole("main").getByRole("link", { name: "Synopsis", exact: true })).toBeVisible();
   });
+
+  test("an editor publishes every unpublished document version at once, after a confirmation", async ({
+    page,
+    loginAs,
+    mock,
+  }) => {
+    await loginAs("editor");
+    await page.goto("/manage/publish");
+
+    const documents = page.locator("section").filter({ hasText: "Ali Baba, Utkast 2028" });
+    await expect(documents.getByRole("link", { name: "Ali Baba, Utkast 2028" })).toBeVisible();
+    await documents.getByRole("button", { name: "Publicera alla opublicerade (1)" }).click();
+    await answerDialog(page, "Publicera");
+    await expect(page.getByText("1 version publicerad")).toBeVisible();
+    await expect(page.getByText("Inget att publicera.")).toBeVisible();
+
+    const { versionsPublished } = await mock.state();
+    expect(versionsPublished).toEqual([{ ids: null, kind: "MANUSCRIPT" }]);
+  });
 });

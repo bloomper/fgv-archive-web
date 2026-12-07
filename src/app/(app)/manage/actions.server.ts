@@ -9,6 +9,7 @@ import type {
   BookSongInput,
   FileInput,
   ManuscriptInput,
+  MaterialKind,
   ShareLinkInput,
   TranspositionInput,
   VersionInput,
@@ -214,6 +215,17 @@ export async function publishVersionAction(id: string, published: boolean) {
     await editing.versionPublish(id, published);
     return null;
   });
+}
+
+/** EDITOR. Publishes the versions given, or with null every unpublished one (of the kind); how many were published. */
+export async function publishVersionsAction(ids: string[] | null, kind: MaterialKind | null) {
+  if (ids !== null) {
+    requireIds(ids);
+  }
+  if (kind !== null && kind !== "MANUSCRIPT" && kind !== "ARRANGEMENT") {
+    throw new Error("Invalid kind");
+  }
+  return editor(() => editing.versionsPublish(ids, kind));
 }
 
 export async function recommendVersionAction(id: string, recommended: boolean) {

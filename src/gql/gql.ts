@@ -71,6 +71,8 @@ type Documents = {
     "mutation VersionUpdate($id: ID!, $input: VersionInput!) { versionUpdate(id: $id, input: $input) { id } }": typeof types.VersionUpdateDocument,
     "mutation VersionCopy($id: ID!) { versionCopy(id: $id) { id } }": typeof types.VersionCopyDocument,
     "mutation VersionPublish($id: ID!, $published: Boolean!) { versionPublish(id: $id, published: $published) { id published } }": typeof types.VersionPublishDocument,
+    "mutation VersionsPublish($ids: [ID!], $kind: MaterialKind) { versionsPublish(ids: $ids, kind: $kind) }": typeof types.VersionsPublishDocument,
+    "\n    query UnpublishedVersions {\n        unpublishedVersions {\n            id kind label restricted\n            manuscript { id title kind { id name } spex { ...SpexBrief } }\n            arrangement { id number { id title spex { ...SpexBrief } } }\n        }\n    }\n": typeof types.UnpublishedVersionsDocument,
     "mutation VersionRecommend($id: ID!, $recommended: Boolean!) { versionRecommend(id: $id, recommended: $recommended) { id recommended } }": typeof types.VersionRecommendDocument,
     "mutation VersionTrash($id: ID!) { versionTrash(id: $id) { id } }": typeof types.VersionTrashDocument,
     "mutation VersionRestore($id: ID!) { versionRestore(id: $id) { id } }": typeof types.VersionRestoreDocument,
@@ -153,6 +155,8 @@ const documents: Documents = {
     "mutation VersionUpdate($id: ID!, $input: VersionInput!) { versionUpdate(id: $id, input: $input) { id } }": types.VersionUpdateDocument,
     "mutation VersionCopy($id: ID!) { versionCopy(id: $id) { id } }": types.VersionCopyDocument,
     "mutation VersionPublish($id: ID!, $published: Boolean!) { versionPublish(id: $id, published: $published) { id published } }": types.VersionPublishDocument,
+    "mutation VersionsPublish($ids: [ID!], $kind: MaterialKind) { versionsPublish(ids: $ids, kind: $kind) }": types.VersionsPublishDocument,
+    "\n    query UnpublishedVersions {\n        unpublishedVersions {\n            id kind label restricted\n            manuscript { id title kind { id name } spex { ...SpexBrief } }\n            arrangement { id number { id title spex { ...SpexBrief } } }\n        }\n    }\n": types.UnpublishedVersionsDocument,
     "mutation VersionRecommend($id: ID!, $recommended: Boolean!) { versionRecommend(id: $id, recommended: $recommended) { id recommended } }": types.VersionRecommendDocument,
     "mutation VersionTrash($id: ID!) { versionTrash(id: $id) { id } }": types.VersionTrashDocument,
     "mutation VersionRestore($id: ID!) { versionRestore(id: $id) { id } }": types.VersionRestoreDocument,
@@ -420,6 +424,14 @@ export function graphql(source: "mutation VersionCopy($id: ID!) { versionCopy(id
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "mutation VersionPublish($id: ID!, $published: Boolean!) { versionPublish(id: $id, published: $published) { id published } }"): (typeof documents)["mutation VersionPublish($id: ID!, $published: Boolean!) { versionPublish(id: $id, published: $published) { id published } }"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "mutation VersionsPublish($ids: [ID!], $kind: MaterialKind) { versionsPublish(ids: $ids, kind: $kind) }"): (typeof documents)["mutation VersionsPublish($ids: [ID!], $kind: MaterialKind) { versionsPublish(ids: $ids, kind: $kind) }"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    query UnpublishedVersions {\n        unpublishedVersions {\n            id kind label restricted\n            manuscript { id title kind { id name } spex { ...SpexBrief } }\n            arrangement { id number { id title spex { ...SpexBrief } } }\n        }\n    }\n"): (typeof documents)["\n    query UnpublishedVersions {\n        unpublishedVersions {\n            id kind label restricted\n            manuscript { id title kind { id name } spex { ...SpexBrief } }\n            arrangement { id number { id title spex { ...SpexBrief } } }\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

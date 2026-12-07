@@ -9,6 +9,7 @@ import type {
   FileAddInput,
   FileInput,
   ManuscriptInput,
+  MaterialKind,
   ShareLinkInput,
   VersionInput,
 } from "@/gql/graphql";
@@ -41,6 +42,18 @@ const VersionCopy = graphql(`mutation VersionCopy($id: ID!) { versionCopy(id: $i
 const VersionPublish = graphql(
   `mutation VersionPublish($id: ID!, $published: Boolean!) { versionPublish(id: $id, published: $published) { id published } }`
 );
+const VersionsPublish = graphql(
+  `mutation VersionsPublish($ids: [ID!], $kind: MaterialKind) { versionsPublish(ids: $ids, kind: $kind) }`
+);
+const UnpublishedVersionsQuery = graphql(`
+    query UnpublishedVersions {
+        unpublishedVersions {
+            id kind label restricted
+            manuscript { id title kind { id name } spex { ...SpexBrief } }
+            arrangement { id number { id title spex { ...SpexBrief } } }
+        }
+    }
+`);
 const VersionRecommend = graphql(
   `mutation VersionRecommend($id: ID!, $recommended: Boolean!) { versionRecommend(id: $id, recommended: $recommended) { id recommended } }`
 );
@@ -115,6 +128,12 @@ export const versionCreate = async (parentId: string, input: VersionInput) =>
 export const versionUpdate = (id: string, input: VersionInput) => runMutation(VersionUpdate, { id, input });
 export const versionCopy = async (id: string) => (await runMutation(VersionCopy, { id }))?.versionCopy;
 export const versionPublish = (id: string, published: boolean) => runMutation(VersionPublish, { id, published });
+/** Publishes the versions given, or with null every unpublished one (of the kind); how many were published. */
+export const versionsPublish = async (ids: string[] | null, kind: MaterialKind | null) =>
+  (await runMutation(VersionsPublish, { ids, kind }))?.versionsPublish ?? 0;
+/** Unpublished versions outside the trash, oldest first, e.g. what an import brought. */
+export const getUnpublishedVersions = async () => (await runQuery(UnpublishedVersionsQuery, {}))?.unpublishedVersions;
+export type UnpublishedVersion = NonNullable<Awaited<ReturnType<typeof getUnpublishedVersions>>>[number];
 export const versionRecommend = (id: string, recommended: boolean) =>
   runMutation(VersionRecommend, { id, recommended });
 export const versionTrash = (id: string) => runMutation(VersionTrash, { id });
