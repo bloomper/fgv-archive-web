@@ -183,9 +183,9 @@ const KINDS = [
   ["Manus", "Manuscript", ["manuskript"]],
   ["Program", "Programme", []],
   ["Synopsis", "Synopsis", []],
-  ["Spexbok", "Spex book", ["sångbok"]],
+  ["Spexbok", "Spex book", ["sångbok"], true],
   ["Övrigt", "Other", []],
-].map(([nameSv, nameEn, aliases], index) => ({ id: uuidOf(801 + index), nameSv, nameEn, aliases }));
+].map(([nameSv, nameEn, aliases, book = false], index) => ({ id: uuidOf(801 + index), nameSv, nameEn, aliases, book }));
 const [MANUS_KIND, , , SPEXBOK_KIND] = KINDS.map((kind) => kind.id);
 
 let state;
@@ -358,6 +358,7 @@ function resetState() {
     ],
     files: [
       file(601, mv1, "Ali Baba manus", { roleId: MANUSCRIPT_ROLE, pages: 3 }),
+      file(602, uuidOf(502), "Ali Baba utkast", { roleId: MANUSCRIPT_ROLE, pages: 2 }),
       file(611, av1, "Ouvertyr partitur", { roleId: SCORE_ROLE }),
       file(612, av1, "Trumpet 1", { instrumentIds: [TRUMPET], desk: "1", transposition: T("B_FLAT") }),
       file(613, av1, "Trumpet 1 i C", { instrumentIds: [TRUMPET], desk: "1", transposition: T("C") }),
@@ -857,6 +858,10 @@ function guess(name) {
   };
 }
 
+// What publishing many at once takes: a version with files, or a book's, which may be recorded before it is scanned
+const bulkPublishable = (v) =>
+  state.files.some((f) => f.versionId === v.id) || (v.kind === "MANUSCRIPT" && kindById(parentOf(v).kindId).book);
+
 function findVersion(id) {
   const v = state.versions.find((candidate) => candidate.id === id);
 
@@ -1177,7 +1182,7 @@ const resolvers = {
     requireEditor(persona);
     return {
       unpublishedVersions: state.versions
-        .filter((v) => !v.published && !versionTrashed(v))
+        .filter((v) => !v.published && !versionTrashed(v) && bulkPublishable(v))
         .map((v) => versionView(persona, v)),
     };
   },
@@ -1188,7 +1193,7 @@ const resolvers = {
     let count = 0;
 
     for (const v of new Set(chosen)) {
-      if (!v.published && !versionTrashed(v) && (!kind || v.kind === kind)) {
+      if (!v.published && !versionTrashed(v) && bulkPublishable(v) && (!kind || v.kind === kind)) {
         v.published = true;
         v.publishedAt = new Date().toISOString();
         audit(persona, "PUBLISH", "VERSION", v.id, `Publicerade ${v.label}`);

@@ -7,8 +7,8 @@ import { BulkPublish, type PublishItem } from "./bulk-publish.client";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /**
- * Unpublished versions of documents and arrangements outside the trash, to publish several or all at once, e.g. after
- * a migration. A document or an arrangement is shown once it has a published version, so versions are what is
+ * Unpublished versions of documents and arrangements outside the trash, with files or of a book (the server leaves the
+ * others out), to publish several or all at once, e.g. after a migration. A document or an arrangement is shown once it has a published version, so versions are what is
  * published.
  */
 export default async function BulkPublishPage() {

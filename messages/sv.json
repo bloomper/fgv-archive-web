@@ -626,7 +626,7 @@
   },
   "BulkPublish": {
     "title": "Publicera",
-    "description": "Opublicerade versioner av dokument och arrangemang, till exempel efter en import: publicera några eller alla på en gång.",
+    "description": "Opublicerade versioner av dokument och arrangemang, till exempel efter en import: publicera några eller alla på en gång. Versioner utan filer finns inte med, utom böckers (en bok kan läggas in innan den är skannad); de publiceras var för sig.",
     "documents": "Dokument",
     "arrangements": "Arrangemang",
     "none": "Inget att publicera.",

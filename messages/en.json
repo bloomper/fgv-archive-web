@@ -626,7 +626,7 @@
   },
   "BulkPublish": {
     "title": "Publish",
-    "description": "Unpublished versions of documents and arrangements, e.g. after an import: publish some or all at once.",
+    "description": "Unpublished versions of documents and arrangements, e.g. after an import: publish some or all at once. Versions without files are left out, except books' (a book may be recorded before it is scanned); publish those one by one.",
     "documents": "Documents",
     "arrangements": "Arrangements",
     "none": "Nothing to publish.",
