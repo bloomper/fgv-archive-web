@@ -21,7 +21,7 @@ export type PickedSpex = {
 
 /**
  * Picks one spex from Spexregister's copy by title or year. Search results show each original with its revivals
- * indented under it; with `originalsOnly`, revivals cannot be picked (a manuscript belongs to the original).
+ * indented under it; with `originalsOnly`, revivals cannot be picked.
  */
 export function SpexPicker({
   value,

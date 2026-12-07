@@ -259,7 +259,6 @@ export function ParentActions({
                 <SpexPicker
                   value={spex}
                   onChange={setSpex}
-                  originalsOnly
                 />
                 <p className="text-muted-foreground text-xs">{fields.spex ? t("spexKept") : t("noSpex")}</p>
               </div>
