@@ -261,4 +261,26 @@ test.describe("Editing", () => {
     const { versionsPublished } = await mock.state();
     expect(versionsPublished).toEqual([{ ids: null, kind: "MANUSCRIPT" }]);
   });
+
+  test("an editor narrows the missing material and chooses what counts as missing", async ({ page, loginAs }) => {
+    await loginAs("editor");
+    await page.goto("/manage/missing");
+
+    await expect(page.getByRole("button", { name: "Saknas helt" })).toHaveAttribute("aria-pressed", "true");
+    const arrangements = page.locator("section").filter({ hasText: "Nummer utan arrangemang" });
+    await expect(arrangements.locator("summary")).toHaveText(/Ali Baba 1985\s*1 nummer/);
+    await expect(arrangements.getByRole("button", { name: /Finalen/ })).toBeVisible();
+    await expect(arrangements.getByText("Ouvertyr")).toHaveCount(0);
+    await expect(
+      page.locator("section").filter({ hasText: "Spex utan manus" }).getByRole("link", { name: "Nobel 1975" })
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Saknar publicerat" }).click();
+    await expect(page).toHaveURL(/show=unpublished/);
+    await expect(page.getByRole("button", { name: "Saknar publicerat" })).toHaveAttribute("aria-pressed", "true");
+
+    await page.getByRole("searchbox", { name: "Sök på titel" }).fill("ouv");
+    await expect(page).toHaveURL(/q=ouv/);
+    await expect(arrangements.getByText("Inget saknas.")).toBeVisible();
+  });
 });

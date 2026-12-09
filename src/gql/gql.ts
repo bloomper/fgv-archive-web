@@ -55,7 +55,7 @@ type Documents = {
     "\n    query KindDocuments($kindId: ID!) {\n        documents(kindId: $kindId) { id title authors trashed spex { ...SpexBrief } versions { id } }\n    }\n": typeof types.KindDocumentsDocument,
     "\n    query Instruments {\n        instruments { ...InstrumentBrief abbreviations useCount taskId retired }\n    }\n": typeof types.InstrumentsDocument,
     "\n    query FileRoles { fileRoles { id nameSv nameEn position fileCount } }\n": typeof types.FileRolesDocument,
-    "\n    query Missing($categoryId: ID) {\n        categories { id name spexCount }\n        missingManuscripts(categoryId: $categoryId) { ...SpexBrief }\n        missingArrangements(categoryId: $categoryId) { id position title originalSong spex { ...SpexBrief } }\n    }\n": typeof types.MissingDocument,
+    "\n    query Missing($filter: MissingFilter!, $categoryId: ID) {\n        categories { id name spexCount }\n        spexOptions: spexList(filter: {categoryId: $categoryId}) { id title year }\n        missingManuscripts(filter: $filter) { ...SpexBrief manuscripts { id title } }\n        missingArrangements(filter: $filter) { id act position title spex { ...SpexBrief } arrangement { id } }\n    }\n": typeof types.MissingDocument,
     "\n    query SpexSearch($filter: SpexFilter) {\n        spexList(filter: $filter) { ...SpexBrief revivals { ...SpexBrief } }\n    }\n": typeof types.SpexSearchDocument,
     "mutation ManuscriptCreate($input: ManuscriptInput!) { manuscriptCreate(input: $input) { id versions { id } } }": typeof types.ManuscriptCreateDocument,
     "mutation ManuscriptUpdate($id: ID!, $input: ManuscriptInput!) { manuscriptUpdate(id: $id, input: $input) { id } }": typeof types.ManuscriptUpdateDocument,
@@ -139,7 +139,7 @@ const documents: Documents = {
     "\n    query KindDocuments($kindId: ID!) {\n        documents(kindId: $kindId) { id title authors trashed spex { ...SpexBrief } versions { id } }\n    }\n": types.KindDocumentsDocument,
     "\n    query Instruments {\n        instruments { ...InstrumentBrief abbreviations useCount taskId retired }\n    }\n": types.InstrumentsDocument,
     "\n    query FileRoles { fileRoles { id nameSv nameEn position fileCount } }\n": types.FileRolesDocument,
-    "\n    query Missing($categoryId: ID) {\n        categories { id name spexCount }\n        missingManuscripts(categoryId: $categoryId) { ...SpexBrief }\n        missingArrangements(categoryId: $categoryId) { id position title originalSong spex { ...SpexBrief } }\n    }\n": types.MissingDocument,
+    "\n    query Missing($filter: MissingFilter!, $categoryId: ID) {\n        categories { id name spexCount }\n        spexOptions: spexList(filter: {categoryId: $categoryId}) { id title year }\n        missingManuscripts(filter: $filter) { ...SpexBrief manuscripts { id title } }\n        missingArrangements(filter: $filter) { id act position title spex { ...SpexBrief } arrangement { id } }\n    }\n": types.MissingDocument,
     "\n    query SpexSearch($filter: SpexFilter) {\n        spexList(filter: $filter) { ...SpexBrief revivals { ...SpexBrief } }\n    }\n": types.SpexSearchDocument,
     "mutation ManuscriptCreate($input: ManuscriptInput!) { manuscriptCreate(input: $input) { id versions { id } } }": types.ManuscriptCreateDocument,
     "mutation ManuscriptUpdate($id: ID!, $input: ManuscriptInput!) { manuscriptUpdate(id: $id, input: $input) { id } }": types.ManuscriptUpdateDocument,
@@ -363,7 +363,7 @@ export function graphql(source: "\n    query FileRoles { fileRoles { id nameSv n
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query Missing($categoryId: ID) {\n        categories { id name spexCount }\n        missingManuscripts(categoryId: $categoryId) { ...SpexBrief }\n        missingArrangements(categoryId: $categoryId) { id position title originalSong spex { ...SpexBrief } }\n    }\n"): (typeof documents)["\n    query Missing($categoryId: ID) {\n        categories { id name spexCount }\n        missingManuscripts(categoryId: $categoryId) { ...SpexBrief }\n        missingArrangements(categoryId: $categoryId) { id position title originalSong spex { ...SpexBrief } }\n    }\n"];
+export function graphql(source: "\n    query Missing($filter: MissingFilter!, $categoryId: ID) {\n        categories { id name spexCount }\n        spexOptions: spexList(filter: {categoryId: $categoryId}) { id title year }\n        missingManuscripts(filter: $filter) { ...SpexBrief manuscripts { id title } }\n        missingArrangements(filter: $filter) { id act position title spex { ...SpexBrief } arrangement { id } }\n    }\n"): (typeof documents)["\n    query Missing($filter: MissingFilter!, $categoryId: ID) {\n        categories { id name spexCount }\n        spexOptions: spexList(filter: {categoryId: $categoryId}) { id title year }\n        missingManuscripts(filter: $filter) { ...SpexBrief manuscripts { id title } }\n        missingArrangements(filter: $filter) { id act position title spex { ...SpexBrief } arrangement { id } }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

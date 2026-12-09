@@ -1052,15 +1052,40 @@ const resolvers = {
     requireEditor(persona);
     return { fileGuess: guess(name) };
   },
-  Missing: (persona) => {
+  Missing: (persona, { filter, categoryId }) => {
     requireEditor(persona);
+
+    // As the server: what has nothing at all, or with unpublished also what has nothing published
+    const hasPublished = (parentId) =>
+      state.versions.some((v) => v.parentId === parentId && v.published && !v.trashedAt);
+    const matches = (title) => !filter?.q || title.toLowerCase().includes(filter.q.trim().toLowerCase());
+    const inCategory = (spex) => !filter?.categoryId || spex?.categoryId === filter.categoryId;
+    const originals = SPEX.filter((spex) => !spex.parentId);
+
     return {
-      categories: [{ ...CATEGORY, spexCount: 2 }],
-      missingManuscripts: SPEX.filter((spex) => !spex.parentId && manuscriptsOfFamily(persona, spex).length === 0).map(
-        brief
-      ),
+      categories: [{ ...CATEGORY, spexCount: originals.length }],
+      spexOptions: originals.filter((spex) => !categoryId || spex.categoryId === categoryId).map(brief),
+      missingManuscripts: originals
+        .filter((spex) => {
+          const own = state.manuscripts.filter((m) => m.spexId === spex.id && !m.trashedAt);
+
+          return filter?.unpublished ? !own.some((m) => hasPublished(m.id)) : own.length === 0;
+        })
+        .filter((spex) => inCategory(spex) && (!filter?.spexId || spex.id === filter.spexId) && matches(spex.title))
+        .map((spex) => ({ ...brief(spex), manuscripts: manuscriptsOfFamily(persona, spex) })),
       missingArrangements: state.numbers
-        .filter((n) => !state.arrangements.some((a) => a.numberId === n.id))
+        .filter((n) => {
+          const arrangement = state.arrangements.find((a) => a.numberId === n.id);
+
+          return filter?.unpublished
+            ? !arrangement || (!arrangement.trashedAt && !hasPublished(arrangement.id))
+            : !arrangement;
+        })
+        .filter((n) => {
+          const spex = spexById(n.spexId);
+
+          return inCategory(spex) && (!filter?.spexId || familyOf(spex) === filter.spexId) && matches(n.title);
+        })
         .map((n) => numberView(persona, n)),
     };
   },
