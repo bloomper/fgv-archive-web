@@ -100,17 +100,19 @@ export function FilterSearch({ name, label }: { name: string; label: string }) {
   );
 }
 
-/** One value of the address' `name` from a list, or all. */
+/** One value of the address' `name` from a list, or all. A change also removes the parameters in `clears`. */
 export function FilterSelect({
   name,
   label,
   allLabel,
   options,
+  clears = [],
 }: {
   name: string;
   label: string;
   allLabel: string;
   options: { value: string; label: string }[];
+  clears?: string[];
 }) {
   const { params, set } = useSetParams();
   const items = [{ value: ALL, label: allLabel }, ...options];
@@ -118,7 +120,13 @@ export function FilterSelect({
   return (
     <Select
       value={params.get(name) || ALL}
-      onValueChange={(next) => next !== null && set({ [name]: next === ALL ? undefined : next })}
+      onValueChange={(next) =>
+        next !== null &&
+        set({
+          ...Object.fromEntries(clears.map((other) => [other, undefined])),
+          [name]: next === ALL ? undefined : next,
+        })
+      }
       items={items}
     >
       <SelectTrigger
@@ -158,6 +166,48 @@ export function FilterToggle({ name, label }: { name: string; label: string }) {
       <SquareCheck className={cn("mr-2 h-4 w-4", !on && "text-muted-foreground")} />
       {label}
     </Button>
+  );
+}
+
+/**
+ * One of a few choices of the address' `name`, side by side. The first is the default and leaves `name` out of the
+ * address.
+ */
+export function FilterChoice({
+  name,
+  label,
+  options,
+}: {
+  name: string;
+  label: string;
+  options: { value: string; label: string }[];
+}) {
+  const { params, set } = useSetParams();
+  const current = params.get(name) || options[0]?.value;
+
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="flex w-full rounded-md border sm:w-auto"
+    >
+      {options.map((option, index) => {
+        const on = option.value === current;
+
+        return (
+          <Button
+            key={option.value}
+            variant={on ? "secondary" : "ghost"}
+            size="sm"
+            aria-pressed={on}
+            className={cn("h-8 flex-1 rounded-none first:rounded-l-md last:rounded-r-md", on && "font-semibold")}
+            onClick={() => set({ [name]: index === 0 ? undefined : option.value })}
+          >
+            {option.label}
+          </Button>
+        );
+      })}
+    </div>
   );
 }
 

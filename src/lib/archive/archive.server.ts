@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { graphql } from "@/gql";
 import { runQuery } from "@/lib/graphql.server";
-import type { KeyInput, PartFilter, SpexFilter } from "@/gql/graphql";
+import type { KeyInput, MissingFilter, PartFilter, SpexFilter } from "@/gql/graphql";
 
 const MeQuery = graphql(`
     query Me {
@@ -181,10 +181,11 @@ const FileRolesQuery = graphql(`
 `);
 
 const MissingQuery = graphql(`
-    query Missing($categoryId: ID) {
+    query Missing($filter: MissingFilter!, $categoryId: ID) {
         categories { id name spexCount }
-        missingManuscripts(categoryId: $categoryId) { ...SpexBrief }
-        missingArrangements(categoryId: $categoryId) { id position title originalSong spex { ...SpexBrief } }
+        spexOptions: spexList(filter: {categoryId: $categoryId}) { id title year }
+        missingManuscripts(filter: $filter) { ...SpexBrief manuscripts { id title } }
+        missingArrangements(filter: $filter) { id act position title spex { ...SpexBrief } arrangement { id } }
     }
 `);
 
@@ -217,7 +218,9 @@ export const getKindDocuments = async (kindId: string) =>
   (await runQuery(KindDocumentsQuery, { kindId }))?.documents ?? [];
 export const getInstruments = cache(async () => (await runQuery(InstrumentsQuery, {}))?.instruments ?? []);
 export const getFileRoles = cache(async () => (await runQuery(FileRolesQuery, {}))?.fileRoles ?? []);
-export const getMissing = async (categoryId: string | null) => runQuery(MissingQuery, { categoryId });
+/** What is missing, narrowed by the filter, with the categories and the category's original spex to narrow by. */
+export const getMissing = async (filter: MissingFilter) =>
+  runQuery(MissingQuery, { filter, categoryId: filter.categoryId ?? null });
 
 /**
  * Original spex whose title or year matches, each followed by its revivals, for picking a spex.

@@ -130,6 +130,10 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   arrangements' apart, each with checkboxes; `versionsPublish(ids, kind)` publishes the selected, or with null ids every
   unpublished one of the kind, as `versionPublish` would each. Both leave out versions without files, except books'.
   Documents and arrangements are shown once they have a published version, so versions are all there is to publish.
+- **Missing material** (`/manage/missing`): `missingManuscripts`/`missingArrangements(filter: MissingFilter)`, by
+  default what has nothing at all; `?show=unpublished` also what has only unpublished versions, which links to the
+  manuscript or arrangement (eye-off mark) instead of creating one. `?category=`, `?spex=` (an original) and `?q=`
+  narrow both lists; numbers are grouped by spex (`<details>`, folded when there are many).
 - **Command palette** (`CommandPalette`, Cmd/Ctrl+K, as in Spexregister and Nyuppsättning): the sidebar's pages for the
   user's roles, _new manuscript_, and a search of the archive for what was typed. The reader leaves Ctrl/Cmd keys alone.
 
