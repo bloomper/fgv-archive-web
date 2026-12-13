@@ -93,7 +93,10 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   CMaps and decoders from `public/pdfjs` (the CSP allows nothing else; `'wasm-unsafe-eval'`, for its decoders, only on
   the reader's pages, `isReaderPath`; elsewhere pdf.js uses its JavaScript fallbacks). Scripts keep `'unsafe-inline'`:
   a nonce needs every page rendered per request, which Cache Components' static shells rule out. It
-  loads byte ranges (`disableAutoFetch`, `disableStream`), renders pages as they come into view with a text layer, has
+  loads byte ranges (`disableAutoFetch`, `disableStream`), renders pages as they come into view with a text layer
+  and gives back the canvas, text and pdf.js objects of pages that scroll far away (`useNear`), caps each canvas at
+  pdf.js's own pixel limits (`outputRatio`: pdf.js draws on the CPU, on the main thread) and redraws only once a zoom
+  or resize has settled; without these a long score crashed Chrome's tab. It has
   thumbnails, zoom (fit width / fit page), full screen, a page view for a music stand (tap the left or right quarter,
   arrow keys or a page-turner pedal) and keeps `?page=` in the address. Shortcuts: arrows, PageUp/PageDown, space,
   Home/End, `+`/`-`/`0`, `f`, `t`, `p`.

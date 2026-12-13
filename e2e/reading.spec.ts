@@ -264,4 +264,54 @@ test.describe("Reading", () => {
     }
     expect(errors).toEqual([]);
   });
+
+  test.describe("on a high-density screen", () => {
+    test.use({ deviceScaleFactor: 2 });
+
+    test("a long document keeps only the pages near the one being read, on canvases of bounded size", async ({
+      page,
+      loginAs,
+    }) => {
+      await loginAs("editor");
+      await page.goto(`/files/${uuidOf(602)}`);
+      const reader = page.getByTestId("pdf-reader");
+      const pageView = (n: number) => reader.getByRole("img", { name: `Sida ${n}`, exact: true });
+      // The pages' canvases, not the thumbnails'
+      const canvases = reader.locator("[data-reader-scroller]:not(nav) canvas");
+      const drawn = () => canvases.evaluateAll((all) => all.filter((c) => (c as HTMLCanvasElement).width > 0).length);
+      const largest = () =>
+        canvases.evaluateAll((all) =>
+          Math.max(...all.map((c) => (c as HTMLCanvasElement).width * (c as HTMLCanvasElement).height))
+        );
+
+      await expect(reader.getByText("av 80")).toBeVisible();
+      await expect(pageView(1).locator(".textLayer")).toContainText("Sida 1");
+
+      for (let n = 10; n <= 80; n += 10) {
+        await pageView(n).scrollIntoViewIfNeeded();
+        await expect(pageView(n).locator(".textLayer")).toContainText(`Sida ${n}`);
+      }
+      expect(await drawn()).toBeLessThanOrEqual(12);
+      // The first page gave its canvas and its text back
+      await expect(pageView(1).locator(".textLayer")).toBeEmpty();
+      expect(
+        await pageView(1)
+          .locator("canvas")
+          .evaluate((c) => (c as HTMLCanvasElement).width)
+      ).toBe(0);
+
+      // Zoomed in as far as it goes, a page is drawn large but on at most 16.7 million pixels
+      for (let step = 0; step < 7; step++) {
+        await page.keyboard.press("+");
+      }
+      await expect.poll(largest).toBeGreaterThan(2 ** 23);
+      expect(await largest()).toBeLessThanOrEqual(2 ** 24);
+      expect(await drawn()).toBeLessThanOrEqual(12);
+
+      // Back at the start, the first page is drawn again
+      await page.keyboard.press("0");
+      await page.keyboard.press("Home");
+      await expect(pageView(1).locator(".textLayer")).toContainText("Sida 1");
+    });
+  });
 });
