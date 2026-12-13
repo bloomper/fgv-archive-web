@@ -358,7 +358,8 @@ function resetState() {
     ],
     files: [
       file(601, mv1, "Ali Baba manus", { roleId: MANUSCRIPT_ROLE, pages: 3 }),
-      file(602, uuidOf(502), "Ali Baba utkast", { roleId: MANUSCRIPT_ROLE, pages: 2 }),
+      // Long, for the reader's memory: only the pages near the one being read are drawn
+      file(602, uuidOf(502), "Ali Baba utkast", { roleId: MANUSCRIPT_ROLE, pages: 80 }),
       file(611, av1, "Ouvertyr partitur", { roleId: SCORE_ROLE }),
       file(612, av1, "Trumpet 1", { instrumentIds: [TRUMPET], desk: "1", transposition: T("B_FLAT") }),
       file(613, av1, "Trumpet 1 i C", { instrumentIds: [TRUMPET], desk: "1", transposition: T("C") }),

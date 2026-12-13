@@ -23,7 +23,7 @@ import {
 import { Button, buttonVariants } from "@bloomper/fgv-web-ui/ui/button";
 import { Spinner } from "@bloomper/fgv-web-ui/ui/spinner";
 import { cn } from "@/utils/utils";
-import { getPdfPage, openPdf, type RenderedPage, renderPage } from "./pdf.client";
+import { getPdfPage, openPdf, releaseCanvas, type RenderedPage, renderPage } from "./pdf.client";
 
 type View = "scroll" | "page";
 type Size = { width: number; height: number };
@@ -33,6 +33,56 @@ const ZOOM_STEP = 1.25;
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 4;
 const GAP = 16;
+/** How long the zoom or the window's size must hold before the pages are drawn again at it: until then they stretch. */
+const SETTLE_MS = 150;
+
+/** The value once it has held for `delay` ms; the first one at once. */
+function useSettled<T>(value: T | null, delay: number): T | null {
+  const [settled, setSettled] = useState<T | null>(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), delay);
+
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+  return settled ?? value;
+}
+
+/**
+ * Whether an element is near enough to its scrolling container to be drawn: true once it comes within `load` of it,
+ * false again once it is further than `keep`, so that what is far away gives its memory back. Always true when not
+ * `lazy`.
+ */
+function useNear(holder: React.RefObject<HTMLElement | null>, lazy: boolean, load: string, keep: string): boolean {
+  const [near, setNear] = useState(!lazy);
+
+  useEffect(() => {
+    const element = holder.current;
+
+    if (!lazy || !element) {
+      return;
+    }
+
+    // The scrolling container, not the window, so that the margins reach past what it clips
+    const root = element.closest<HTMLElement>("[data-reader-scroller]");
+    const loader = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), {
+      root,
+      rootMargin: `${load} 0px`,
+    });
+    const keeper = new IntersectionObserver(([entry]) => !entry.isIntersecting && setNear(false), {
+      root,
+      rootMargin: `${keep} 0px`,
+    });
+
+    loader.observe(element);
+    keeper.observe(element);
+    return () => {
+      loader.disconnect();
+      keeper.disconnect();
+    };
+  }, [holder, lazy, load, keep]);
+  return near;
+}
 
 function readView(): View | null {
   try {
@@ -179,6 +229,8 @@ export function PdfReader({
 
     return Math.max(0.1, (view === "page" ? byPage : Math.min(byWidth, 1.6)) * zoom);
   }, [base, area, view, zoom]);
+  // Zooming, a resize or the thumbnails opening redraw the pages near the viewport once, when it holds
+  const drawScale = useSettled(pdf && base ? scale : null, SETTLE_MS) ?? scale;
 
   const goTo = useCallback(
     (target: number) => {
@@ -469,39 +521,44 @@ export function PdfReader({
       </div>
 
       <div className="flex min-h-0 flex-1">
-        {thumbnails && pdf && (
+        {/* There while the document loads, so that the pages are laid out at their width and drawn once */}
+        {thumbnails && (
           <nav
             aria-label={t("thumbnails")}
+            data-reader-scroller
             className="bg-background hidden w-36 shrink-0 overflow-y-auto border-r p-2 sm:block"
           >
-            <ol className="space-y-2">
-              {pages.map((number) => (
-                <li key={number}>
-                  <button
-                    type="button"
-                    onClick={() => goTo(number)}
-                    aria-current={number === page ? "page" : undefined}
-                    aria-label={t("goToPage", { page: number })}
-                    className={cn(
-                      "block w-full rounded-md border-2 p-1 text-center text-xs",
-                      number === page ? "border-primary" : "hover:border-border border-transparent"
-                    )}
-                  >
-                    <Thumbnail
-                      pdf={pdf}
-                      number={number}
-                      base={base}
-                    />
-                    <span className="tabular-nums">{number}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
+            {pdf && (
+              <ol className="space-y-2">
+                {pages.map((number) => (
+                  <li key={number}>
+                    <button
+                      type="button"
+                      onClick={() => goTo(number)}
+                      aria-current={number === page ? "page" : undefined}
+                      aria-label={t("goToPage", { page: number })}
+                      className={cn(
+                        "block w-full rounded-md border-2 p-1 text-center text-xs",
+                        number === page ? "border-primary" : "hover:border-border border-transparent"
+                      )}
+                    >
+                      <Thumbnail
+                        pdf={pdf}
+                        number={number}
+                        base={base}
+                      />
+                      <span className="tabular-nums">{number}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            )}
           </nav>
         )}
 
         <div
           ref={viewportRef}
+          data-reader-scroller
           tabIndex={-1}
           className="relative min-w-0 flex-1 overflow-auto outline-none"
           aria-label={title}
@@ -548,6 +605,7 @@ export function PdfReader({
                     pdf={pdf}
                     number={number}
                     scale={scale}
+                    drawScale={drawScale}
                     base={base}
                     lazy
                     label={t("pageLabel", { page: number })}
@@ -561,6 +619,7 @@ export function PdfReader({
                 pdf={pdf}
                 number={page}
                 scale={scale}
+                drawScale={drawScale}
                 base={base}
                 label={t("pageLabel", { page })}
               />
@@ -586,12 +645,15 @@ export function PdfReader({
 }
 
 /**
- * Loads a page when it is about to be seen (or at once when not lazy) and draws it with its text layer.
+ * Loads a page when it is about to be seen (or at once when not lazy) and draws it with its text layer at `drawScale`,
+ * stretched to `scale` until that settles. A page that scrolls far away gives its canvas, its text and pdf.js's objects
+ * for it (operators, decoded images) back, so a long score holds only the pages around the one being read.
  */
 function PageView({
   pdf,
   number,
   scale,
+  drawScale,
   base,
   lazy = false,
   label,
@@ -599,6 +661,7 @@ function PageView({
   pdf: PDFDocumentProxy;
   number: number;
   scale: number;
+  drawScale: number;
   base: Size;
   lazy?: boolean;
   label: string;
@@ -606,60 +669,71 @@ function PageView({
   const holder = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const text = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(!lazy);
+  const near = useNear(holder, lazy, "100%", "300%");
   const [page, setPage] = useState<PDFPageProxy | null>(null);
   const [rendering, setRendering] = useState(true);
 
   useEffect(() => {
-    if (!lazy || !holder.current) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "100% 0px" }
-    );
-
-    observer.observe(holder.current);
-    return () => observer.disconnect();
-  }, [lazy]);
-
-  useEffect(() => {
-    if (!visible) {
+    if (!near) {
       return;
     }
 
     let cancelled = false;
+    let loaded: PDFPageProxy | null = null;
 
     getPdfPage(pdf, number).then(
-      (loaded) => !cancelled && setPage(loaded),
+      (proxy) => {
+        if (!cancelled) {
+          loaded = proxy;
+          setPage(proxy);
+        }
+      },
       () => undefined
     );
     return () => {
       cancelled = true;
+      setPage(null);
+      // pdf.js waits for a drawing of the page still under way (its thumbnail) before it lets go
+      loaded?.cleanup();
     };
-  }, [pdf, number, visible]);
+  }, [pdf, number, near]);
 
   useEffect(() => {
-    if (!page || !canvas.current) {
+    const element = canvas.current;
+    const layer = text.current;
+
+    if (!page || !element) {
       return;
     }
 
     setRendering(true);
 
-    const rendered = renderPage(page, canvas.current, scale, text.current);
+    const rendered = renderPage(page, element, drawScale, { textLayer: layer, fill: true });
 
     rendered.done.then(
       () => setRendering(false),
       () => setRendering(false)
     );
     return () => rendered.cancel();
-  }, [page, scale]);
+  }, [page, drawScale]);
+
+  // Gone from near the viewport: the canvas's memory and the text's elements go at once
+  useEffect(() => {
+    const element = canvas.current;
+    const layer = text.current;
+
+    if (page) {
+      return () => {
+        releaseCanvas(element);
+        layer?.replaceChildren();
+      };
+    }
+  }, [page]);
+
+  // The text follows the zoom while the page waits to be drawn again
+  useEffect(() => {
+    text.current?.style.setProperty("--total-scale-factor", String(scale));
+  }, [scale]);
 
   const size = page ? page.getViewport({ scale }) : { width: base.width * scale, height: base.height * scale };
 
@@ -672,8 +746,11 @@ function PageView({
       className="relative bg-white shadow-md"
       style={{ width: Math.floor(size.width), height: Math.floor(size.height) }}
     >
+      {/* Empty until drawn: a canvas is 300 × 150 by default */}
       <canvas
         ref={canvas}
+        width={0}
+        height={0}
         className="block"
         aria-hidden
       />
@@ -681,7 +758,7 @@ function PageView({
         ref={text}
         className="textLayer"
       />
-      {rendering && (
+      {(rendering || !page) && (
         <div className="absolute inset-0 flex items-center justify-center">
           <Spinner className="text-muted-foreground" />
         </div>
@@ -692,33 +769,21 @@ function PageView({
 
 const THUMBNAIL_WIDTH = 112;
 
+/**
+ * A page drawn small when it scrolls into the thumbnails, and given back when it is far from them. pdf.js's objects for
+ * the page go as soon as it is drawn: a scanned page's image is decoded at full size, many times what the thumbnail
+ * needs.
+ */
 function Thumbnail({ pdf, number, base }: { pdf: PDFDocumentProxy; number: number; base: Size | null }) {
   const holder = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [visible, setVisible] = useState(false);
+  const near = useNear(holder, true, "200px", "300%");
   const height = base ? Math.round((THUMBNAIL_WIDTH * base.height) / base.width) : 150;
 
   useEffect(() => {
-    if (!holder.current) {
-      return;
-    }
+    const element = canvas.current;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "200px 0px" }
-    );
-
-    observer.observe(holder.current);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!visible) {
+    if (!near || !element) {
       return;
     }
 
@@ -727,10 +792,13 @@ function Thumbnail({ pdf, number, base }: { pdf: PDFDocumentProxy; number: numbe
 
     getPdfPage(pdf, number).then(
       (page) => {
-        if (!cancelled && canvas.current) {
-          rendered = renderPage(page, canvas.current, THUMBNAIL_WIDTH / page.getViewport({ scale: 1 }).width);
+        if (!cancelled) {
+          rendered = renderPage(page, element, THUMBNAIL_WIDTH / page.getViewport({ scale: 1 }).width);
           // A thumbnail that cannot be drawn stays blank
-          rendered.done.catch(() => undefined);
+          rendered.done.then(
+            () => page.cleanup(),
+            () => undefined
+          );
         }
       },
       () => undefined
@@ -738,8 +806,9 @@ function Thumbnail({ pdf, number, base }: { pdf: PDFDocumentProxy; number: numbe
     return () => {
       cancelled = true;
       rendered?.cancel();
+      releaseCanvas(element);
     };
-  }, [pdf, number, visible]);
+  }, [pdf, number, near]);
 
   return (
     <div
@@ -747,8 +816,11 @@ function Thumbnail({ pdf, number, base }: { pdf: PDFDocumentProxy; number: numbe
       className="mx-auto mb-1 bg-white shadow-sm"
       style={{ width: THUMBNAIL_WIDTH, height }}
     >
+      {/* Empty until drawn: a canvas is 300 × 150 by default */}
       <canvas
         ref={canvas}
+        width={0}
+        height={0}
         className="block"
         aria-hidden
       />
