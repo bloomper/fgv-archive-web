@@ -998,6 +998,22 @@ const resolvers = {
       useCount: state.files.filter((f) => f.instrumentIds.includes(instrument.id)).length,
     })),
   }),
+  FilterInstruments: (persona) => ({
+    instruments: sortedInstruments().map((instrument) => ({
+      ...instrument,
+      partCount: state.files.filter((f) => {
+        const v = state.versions.find((candidate) => candidate.id === f.versionId);
+
+        return (
+          f.roleId === PART_ROLE &&
+          f.instrumentIds.includes(instrument.id) &&
+          v &&
+          !versionTrashed(v) &&
+          visibleVersion(persona, v)
+        );
+      }).length,
+    })),
+  }),
   DocumentKinds: (persona, { includeRetired }) => ({
     documentKinds: sortedKinds()
       .filter((kind) => includeRetired || !kind.retired)

@@ -54,6 +54,7 @@ type Documents = {
     "\n    query DocumentKinds($includeRetired: Boolean!) {\n        documentKinds(includeRetired: $includeRetired) { id name nameSv nameEn aliases position retired documentCount book }\n    }\n": typeof types.DocumentKindsDocument,
     "\n    query KindDocuments($kindId: ID!) {\n        documents(kindId: $kindId) { id title authors trashed spex { ...SpexBrief } versions { id } }\n    }\n": typeof types.KindDocumentsDocument,
     "\n    query Instruments {\n        instruments { ...InstrumentBrief abbreviations useCount taskId retired }\n    }\n": typeof types.InstrumentsDocument,
+    "\n    query FilterInstruments {\n        instruments { ...InstrumentBrief partCount }\n    }\n": typeof types.FilterInstrumentsDocument,
     "\n    query FileRoles { fileRoles { id nameSv nameEn position fileCount } }\n": typeof types.FileRolesDocument,
     "\n    query Missing($filter: MissingFilter!, $categoryId: ID) {\n        categories { id name spexCount }\n        spexOptions: spexList(filter: {categoryId: $categoryId}) { id title year }\n        missingManuscripts(filter: $filter) { ...SpexBrief manuscripts { id title } }\n        missingArrangements(filter: $filter) { id act position title spex { ...SpexBrief } arrangement { id } }\n    }\n": typeof types.MissingDocument,
     "\n    query SpexSearch($filter: SpexFilter) {\n        spexList(filter: $filter) { ...SpexBrief revivals { ...SpexBrief } }\n    }\n": typeof types.SpexSearchDocument,
@@ -138,6 +139,7 @@ const documents: Documents = {
     "\n    query DocumentKinds($includeRetired: Boolean!) {\n        documentKinds(includeRetired: $includeRetired) { id name nameSv nameEn aliases position retired documentCount book }\n    }\n": types.DocumentKindsDocument,
     "\n    query KindDocuments($kindId: ID!) {\n        documents(kindId: $kindId) { id title authors trashed spex { ...SpexBrief } versions { id } }\n    }\n": types.KindDocumentsDocument,
     "\n    query Instruments {\n        instruments { ...InstrumentBrief abbreviations useCount taskId retired }\n    }\n": types.InstrumentsDocument,
+    "\n    query FilterInstruments {\n        instruments { ...InstrumentBrief partCount }\n    }\n": types.FilterInstrumentsDocument,
     "\n    query FileRoles { fileRoles { id nameSv nameEn position fileCount } }\n": types.FileRolesDocument,
     "\n    query Missing($filter: MissingFilter!, $categoryId: ID) {\n        categories { id name spexCount }\n        spexOptions: spexList(filter: {categoryId: $categoryId}) { id title year }\n        missingManuscripts(filter: $filter) { ...SpexBrief manuscripts { id title } }\n        missingArrangements(filter: $filter) { id act position title spex { ...SpexBrief } arrangement { id } }\n    }\n": types.MissingDocument,
     "\n    query SpexSearch($filter: SpexFilter) {\n        spexList(filter: $filter) { ...SpexBrief revivals { ...SpexBrief } }\n    }\n": types.SpexSearchDocument,
@@ -356,6 +358,10 @@ export function graphql(source: "\n    query KindDocuments($kindId: ID!) {\n    
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n    query Instruments {\n        instruments { ...InstrumentBrief abbreviations useCount taskId retired }\n    }\n"): (typeof documents)["\n    query Instruments {\n        instruments { ...InstrumentBrief abbreviations useCount taskId retired }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    query FilterInstruments {\n        instruments { ...InstrumentBrief partCount }\n    }\n"): (typeof documents)["\n    query FilterInstruments {\n        instruments { ...InstrumentBrief partCount }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

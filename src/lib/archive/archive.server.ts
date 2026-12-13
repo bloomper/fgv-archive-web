@@ -176,6 +176,12 @@ const InstrumentsQuery = graphql(`
     }
 `);
 
+const FilterInstrumentsQuery = graphql(`
+    query FilterInstruments {
+        instruments { ...InstrumentBrief partCount }
+    }
+`);
+
 const FileRolesQuery = graphql(`
     query FileRoles { fileRoles { id nameSv nameEn position fileCount } }
 `);
@@ -217,6 +223,8 @@ export const getDocumentKinds = cache(
 export const getKindDocuments = async (kindId: string) =>
   (await runQuery(KindDocumentsQuery, { kindId }))?.documents ?? [];
 export const getInstruments = cache(async () => (await runQuery(InstrumentsQuery, {}))?.instruments ?? []);
+/** The instruments with how many parts the caller sees carry each, for a part filter across the archive. */
+export const getFilterInstruments = cache(async () => (await runQuery(FilterInstrumentsQuery, {}))?.instruments ?? []);
 export const getFileRoles = cache(async () => (await runQuery(FileRolesQuery, {}))?.fileRoles ?? []);
 /** What is missing, narrowed by the filter, with the categories and the category's original spex to narrow by. */
 export const getMissing = async (filter: MissingFilter) =>

@@ -84,6 +84,78 @@ describe("PartFilterControls", () => {
     expect(mocks.router.replace).toHaveBeenLastCalledWith("/spex/s1/parts?q=1", { scroll: false });
   });
 
+  it("shows instruments with the same name as one chip that chooses them all", async () => {
+    const TRUMPET = "00000000-0000-7000-8000-000000000001";
+    const TASK = "00000000-0000-7000-8000-000000000003";
+    const FLUTE = "00000000-0000-7000-8000-000000000002";
+
+    render(
+      <PartFilterControls
+        instruments={[
+          { ...instruments[0], id: TRUMPET },
+          { ...instruments[0], id: TASK, nameSv: "trumpet ", group: "OTHER", position: 0 },
+          { ...instruments[1], id: FLUTE },
+        ]}
+        pitches={[]}
+      />
+    );
+    expect(screen.getAllByRole("button", { name: /Trumpet|Flöjt/i }).map((button) => button.textContent)).toEqual([
+      "Flöjt",
+      "Trumpet",
+    ]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Trumpet" }));
+    expect(mocks.router.replace).toHaveBeenLastCalledWith(`/spex/s1/parts?instruments=${TRUMPET},${TASK}`, {
+      scroll: false,
+    });
+  });
+
+  it("takes off every instrument of a chip, even when only one of them is chosen", async () => {
+    const TRUMPET = "00000000-0000-7000-8000-000000000001";
+    const TASK = "00000000-0000-7000-8000-000000000003";
+
+    mocks.params = `instruments=${TASK}`;
+    render(
+      <PartFilterControls
+        instruments={[
+          { ...instruments[0], id: TRUMPET },
+          { ...instruments[0], id: TASK, group: "OTHER" },
+        ]}
+        pitches={[]}
+      />
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Trumpet", pressed: true }));
+    expect(mocks.router.replace).toHaveBeenLastCalledWith("/spex/s1/parts", { scroll: false });
+  });
+
+  it("folds to the chosen instruments and pitches when collapsible", async () => {
+    const TRUMPET = "00000000-0000-7000-8000-000000000001";
+    const FLUTE = "00000000-0000-7000-8000-000000000002";
+
+    mocks.params = `instruments=${TRUMPET}&pitches=B_FLAT`;
+    render(
+      <PartFilterControls
+        instruments={[
+          { ...instruments[0], id: TRUMPET },
+          { ...instruments[1], id: FLUTE },
+        ]}
+        pitches={["C", "B_FLAT"]}
+        collapsible
+      />
+    );
+    const toggle = screen.getByRole("button", { name: "title" });
+
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Trumpet", pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: `pitch:${JSON.stringify({ pitch: "B" })}` })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Flöjt" })).not.toBeInTheDocument();
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Flöjt" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: `pitch:${JSON.stringify({ pitch: "C" })}` })).toBeInTheDocument();
+  });
+
   it("works on state passed in", async () => {
     const onChange = vi.fn();
 

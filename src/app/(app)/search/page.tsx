@@ -14,7 +14,7 @@ import {
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { PartFilterControls } from "@/components/archive/part-filter.client";
-import { getInstruments, search } from "@/lib/archive/archive.server";
+import { getFilterInstruments, search } from "@/lib/archive/archive.server";
 import { isEmptyFilter, partFilterFromParams, toGraphqlFilter } from "@/utils/filters";
 import { arrangementHref, fileHref, manuscriptHref, spexHref, spexName } from "@/utils/links";
 import { formatKey, formatKeys, formatTransposition, localName, parseKey, parseKeyParam } from "@/utils/music";
@@ -30,7 +30,7 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
 /**
  * Search across titles, authors, arrangers, original songs and numbers, and the text of the files, whose hits show
  * the page they are on and open the reader there; narrowed by instruments and transpositions, and by key ("Bb", "Ess-dur",
- * "f#m" are all understood).
+ * "f#m" are all understood). The filter offers only instruments that some part the caller sees carries.
  */
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Search> }) {
   return withPolicyPage(Policies.app.requireAccess, async () => {
@@ -47,8 +47,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     const ready = Boolean(words || key);
     const [result, instruments] = await Promise.all([
       ready ? search(words, toGraphqlFilter(filter), key) : Promise.resolve(null),
-      getInstruments(),
+      getFilterInstruments(),
     ]);
+    // Only instruments with parts to find, and any chosen in the address, so that it can be taken off
+    const offered = instruments.filter(
+      (instrument) => instrument.partCount !== 0 || filter.instrumentIds.includes(instrument.id)
+    );
     const found = result?.search;
     const total = found
       ? found.spex.length +
@@ -126,7 +130,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <SubmitButton>{t("submit")}</SubmitButton>
           </div>
         </Form>
-        <PartFilterControls instruments={instruments} />
+        <PartFilterControls
+          instruments={offered}
+          collapsible
+        />
 
         {!ready ? (
           !tooShort && (
