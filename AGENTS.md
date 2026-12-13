@@ -82,6 +82,10 @@ The theme, the shadcn components and the application shell come from `@bloomper/
 - **Part filters** (`src/utils/filters.ts`): a page's filter is `?instruments=<ids>&pitches=<Pitch>`, comma separated;
   the API's zips take `instrumentIds` and `transpositions`. `PartFilterControls` toggles chips and replaces the address.
   A part matches when it carries any chosen instrument and is written in any chosen pitch.
+  Instruments with the same name (Spexipedia has a task per category, e.g. several "Trumpet") are one chip that
+  chooses all their ids (`instrumentChoices`). The search page passes `collapsible`: folded to one line showing only
+  what is chosen, since the filter there only narrows the text hits to parts. It offers only instruments some part
+  carries (`Instrument.partCount`, counted over the versions the caller sees; `getFilterInstruments`), plus any chosen.
 - **Files** never go to the browser from the API directly: `/api/files/[id]` (`?download=true`), `/api/files/[id]/preview`,
   `/api/versions/[id]/zip`, `/api/versions/[id]/parts/zip`, `/api/spex/[id]/parts/zip` stream the server's answer with
   the user's token (`streamFromApi`, passing `Range`, `Content-Range`, `Accept-Ranges`, `Content-Disposition` and the

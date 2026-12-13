@@ -52,7 +52,7 @@ export default async function SpexPartsPage({
     const rows = spex.arrangements.map((arrangement) => ({ arrangement, version: arrangement.partsVersion }));
     const count = rows.reduce((sum, row) => sum + (row.version?.files.length ?? 0), 0);
     const describe = [
-      ...chosen.map((instrument) => localName(instrument, locale)),
+      ...new Set(chosen.map((instrument) => localName(instrument, locale))),
       ...filter.transpositions.map((pitch) => noteName(pitch, locale)),
     ].join(", ");
 

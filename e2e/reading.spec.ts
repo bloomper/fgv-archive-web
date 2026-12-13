@@ -180,6 +180,24 @@ test.describe("Reading", () => {
     await expect(page.getByText("Vad letar du efter?")).toHaveCount(0);
   });
 
+  test("search's part filter is folded and offers only instruments with parts", async ({ page, loginAs }) => {
+    await loginAs("user");
+    await page.goto(`/search?instruments=${TRUMPET}`);
+
+    const filter = page.getByTestId("part-filter");
+    const toggle = filter.getByRole("button", { name: "Visa stämmor för" });
+
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(filter.getByRole("button", { name: "Trumpet", pressed: true })).toBeVisible();
+    await expect(filter.getByRole("button", { name: "Trombon" })).toHaveCount(0);
+
+    await toggle.click();
+    await expect(filter.getByRole("button", { name: "Trombon" })).toBeVisible();
+    // No part carries these
+    await expect(filter.getByRole("button", { name: "Valthorn" })).toHaveCount(0);
+    await expect(filter.getByRole("button", { name: "Sång" })).toHaveCount(0);
+  });
+
   test("search by a key typed in Swedish", async ({ page, loginAs }) => {
     await loginAs("user");
     await page.goto("/search");

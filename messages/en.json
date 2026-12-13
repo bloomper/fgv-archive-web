@@ -182,7 +182,8 @@
     "instruments": "Instruments",
     "transpositions": "Transposition",
     "writtenIn": "Written in",
-    "pitch": "Written in {pitch}"
+    "pitch": "Written in {pitch}",
+    "all": "All instruments and transpositions"
   },
   "Files": {
     "transposition": "Transposition",

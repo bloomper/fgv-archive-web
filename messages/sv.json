@@ -182,7 +182,8 @@
     "instruments": "Instrument",
     "transpositions": "Stämning",
     "writtenIn": "Stämd i",
-    "pitch": "Stämd i {pitch}"
+    "pitch": "Stämd i {pitch}",
+    "all": "Alla instrument och stämningar"
   },
   "Files": {
     "transposition": "Stämning",
