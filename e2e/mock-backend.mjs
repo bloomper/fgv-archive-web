@@ -84,9 +84,18 @@ const PNG = Buffer.from(
 // --- Data -------------------------------------------------------------------------------------------------------------
 
 const CATEGORY = { id: uuidOf(1), name: "Chalmersspexet" };
-const ALI_BABA = { id: uuidOf(11), title: "Ali Baba", year: 1985, revival: false, parentId: null };
-const ALI_BABA_2028 = { id: uuidOf(12), title: "Ali Baba", year: 2028, revival: true, parentId: uuidOf(11) };
-const NOBEL = { id: uuidOf(13), title: "Nobel", year: 1975, revival: false, parentId: null };
+// Spexipedia's poster thumbnail, here as an image of its own
+const POSTER = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 4"><rect width="3" height="4" fill="#36c"/></svg>')}`;
+const ALI_BABA = { id: uuidOf(11), title: "Ali Baba", year: 1985, revival: false, parentId: null, posterUrl: POSTER };
+const ALI_BABA_2028 = {
+  id: uuidOf(12),
+  title: "Ali Baba",
+  year: 2028,
+  revival: true,
+  parentId: uuidOf(11),
+  posterUrl: POSTER,
+};
+const NOBEL = { id: uuidOf(13), title: "Nobel", year: 1975, revival: false, parentId: null, posterUrl: null };
 const SPEX = [ALI_BABA_2028, ALI_BABA, NOBEL].map((spex) => ({
   ...spex,
   categoryId: CATEGORY.id,

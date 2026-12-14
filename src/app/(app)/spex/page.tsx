@@ -71,22 +71,30 @@ export default async function SpexListPage({ searchParams }: { searchParams: Pro
             description={t("noneText")}
           />
         ) : (
-          <ul className="bg-card divide-y overflow-hidden rounded-lg border">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {list.map((spex) => (
-              <li key={spex.id}>
-                <SpexLine
+              <li
+                key={spex.id}
+                className="min-w-0 space-y-1.5"
+              >
+                <SpexTile
                   spex={spex}
                   t={t}
                 />
                 {spex.revivals.length > 0 && (
-                  <ul className="mb-2 ml-6 border-l">
+                  <ul
+                    className="flex flex-wrap gap-1"
+                    aria-label={t("revivals")}
+                  >
                     {spex.revivals.map((revival) => (
                       <li key={revival.id}>
-                        <SpexLine
-                          spex={revival}
-                          t={t}
-                          revival
-                        />
+                        <Link
+                          href={spexHref(revival.id)}
+                          title={counts(revival, t)}
+                          className="hover:bg-accent focus-visible:ring-ring inline-flex rounded-full border px-2 py-0.5 text-xs tabular-nums focus-visible:ring-2 focus-visible:outline-none"
+                        >
+                          {t("revivalYear", { year: revival.year ?? "" })}
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -100,45 +108,64 @@ export default async function SpexListPage({ searchParams }: { searchParams: Pro
   });
 }
 
-function SpexLine({
+type Translate = Awaited<ReturnType<typeof getTranslations<"SpexList">>>;
+type Counted = { manuscriptCount: number; arrangementCount: number };
+
+/** What the archive has of the spex, or that it has nothing. */
+const counts = (spex: Counted, t: Translate) =>
+  spex.manuscriptCount + spex.arrangementCount === 0
+    ? t("noMaterial")
+    : t("counts", { manuscripts: spex.manuscriptCount, arrangements: spex.arrangementCount });
+
+/**
+ * An original as a tile: its poster from Spexipedia (its title in place of one without), title and year, category and
+ * what the archive has of it and its revivals.
+ */
+function SpexTile({
   spex,
   t,
-  revival = false,
 }: {
-  spex: {
+  spex: Counted & {
     id: string;
     title?: string | null;
     year?: number | null;
     categoryName?: string | null;
-    manuscriptCount: number;
-    arrangementCount: number;
+    posterUrl?: string | null;
   };
-  t: Awaited<ReturnType<typeof getTranslations<"SpexList">>>;
-  revival?: boolean;
+  t: Translate;
 }) {
   const empty = spex.manuscriptCount + spex.arrangementCount === 0;
 
   return (
-    <div
-      className={`link-row flex flex-wrap items-baseline justify-between gap-x-3 ${revival ? "px-3 py-1.5" : "px-3 py-2.5"}`}
+    <Link
+      href={spexHref(spex.id)}
+      className="group block space-y-1 focus-visible:outline-none"
     >
-      <Link
-        href={spexHref(spex.id)}
-        className="row-link font-medium"
-      >
-        {spex.title} <span className="text-muted-foreground tabular-nums">{spex.year}</span>
-        {revival && <span className="text-muted-foreground text-sm font-normal"> · {t("revival")}</span>}
-      </Link>
-      <span className={empty ? "text-muted-foreground text-xs italic" : "text-muted-foreground text-xs"}>
-        {[
-          !revival ? spex.categoryName : null,
-          empty
-            ? t("noMaterial")
-            : t("counts", { manuscripts: spex.manuscriptCount, arrangements: spex.arrangementCount }),
-        ]
-          .filter(Boolean)
-          .join(" · ")}
+      <span className="bg-muted group-focus-visible:ring-ring block aspect-[3/4] overflow-hidden rounded-lg border group-focus-visible:ring-2">
+        {spex.posterUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a public poster in Spexipedia
+          <img
+            src={spex.posterUrl}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform group-hover:scale-105"
+          />
+        ) : (
+          <span
+            aria-hidden
+            className="text-muted-foreground flex h-full items-center justify-center p-2 text-center text-sm font-semibold"
+          >
+            {spex.title}
+          </span>
+        )}
       </span>
-    </div>
+      <span className="line-clamp-2 block text-sm leading-tight font-medium group-hover:underline">
+        {spex.title} <span className="text-muted-foreground font-normal tabular-nums">{spex.year}</span>
+      </span>
+      {spex.categoryName && <span className="text-muted-foreground block text-xs">{spex.categoryName}</span>}
+      <span className={empty ? "text-muted-foreground block text-xs italic" : "text-muted-foreground block text-xs"}>
+        {counts(spex, t)}
+      </span>
+    </Link>
   );
 }
