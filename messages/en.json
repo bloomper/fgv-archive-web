@@ -129,6 +129,8 @@
     "arrangement": "Arrangement"
   },
   "SpexList": {
+    "revivals": "Revivals",
+    "revivalYear": "Revival {year}",
     "title": "Spex",
     "filters": "Filter the spex",
     "search": "Title or year",
@@ -140,7 +142,6 @@
     "reset": "Clear",
     "none": "No spex",
     "noneText": "No spex match the filter.",
-    "revival": "revival",
     "noMaterial": "No material",
     "counts": "{manuscripts, plural, one {# document} other {# documents}}, {arrangements, plural, one {# arrangement} other {# arrangements}}"
   },

@@ -129,6 +129,8 @@
     "arrangement": "Arrangemang"
   },
   "SpexList": {
+    "revivals": "Nyuppsättningar",
+    "revivalYear": "Nyuppsättning {year}",
     "title": "Spex",
     "filters": "Filtrera spexen",
     "search": "Titel eller år",
@@ -140,7 +142,6 @@
     "reset": "Rensa",
     "none": "Inga spex",
     "noneText": "Inga spex matchar filtret.",
-    "revival": "nyuppsättning",
     "noMaterial": "Inget material",
     "counts": "{manuscripts, plural, one {# dokument} other {# dokument}}, {arrangements, plural, one {# arrangemang} other {# arrangemang}}"
   },

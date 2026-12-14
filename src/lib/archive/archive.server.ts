@@ -31,7 +31,7 @@ const BrowseQuery = graphql(`
 const SpexListQuery = graphql(`
     query SpexList($filter: SpexFilter) {
         spexList(filter: $filter) {
-            ...SpexBrief manuscriptCount arrangementCount
+            ...SpexBrief posterUrl manuscriptCount arrangementCount
             revivals { ...SpexBrief manuscriptCount arrangementCount }
         }
     }
