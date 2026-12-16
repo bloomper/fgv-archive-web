@@ -18,10 +18,7 @@ export default async function StoragePage() {
     const share = total > 0 ? Math.round((used / total) * 1000) / 10 : 0;
 
     return (
-      <Page
-        variant="content"
-        className="max-w-2xl"
-      >
+      <Page variant="content">
         <PageHeader title={t("title")} />
         {storage && (
           <>

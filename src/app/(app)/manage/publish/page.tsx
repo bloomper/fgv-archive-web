@@ -39,10 +39,7 @@ export default async function BulkPublishPage() {
     }
 
     return (
-      <Page
-        variant="content"
-        className="max-w-4xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           description={t("description")}

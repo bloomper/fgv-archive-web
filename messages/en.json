@@ -245,7 +245,15 @@
     "none": "No documents of this kind yet.",
     "new": "New document",
     "retired": "No longer in use",
-    "trashed": "In the trash"
+    "trashed": "In the trash",
+    "back": "All {kind}",
+    "toSpex": "To the spex",
+    "filters": "Filter the documents",
+    "search": "Spex, title or author",
+    "reset": "Clear",
+    "noMatches": "Nothing matches the search.",
+    "spex": "Spex with documents",
+    "revival": "{category}, revival"
   },
   "ArrangementPage": {
     "number": "Number {position}",

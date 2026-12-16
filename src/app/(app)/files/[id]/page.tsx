@@ -59,7 +59,7 @@ export default async function FilePage({
     }
 
     return (
-      <Page className="max-w-3xl">
+      <Page>
         <Link
           href={back}
           className="text-link hover:text-link/80 w-fit text-sm"

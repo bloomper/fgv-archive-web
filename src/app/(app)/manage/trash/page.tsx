@@ -23,10 +23,7 @@ export default async function TrashPage() {
     const row = "link-row flex flex-wrap items-center justify-between gap-2 px-3 py-2";
 
     return (
-      <Page
-        variant="content"
-        className="max-w-4xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           actions={<>{admin && !empty && <EmptyTrashButton />}</>}

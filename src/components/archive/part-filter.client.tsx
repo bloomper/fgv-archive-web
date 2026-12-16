@@ -8,6 +8,7 @@ import { Spinner } from "@bloomper/fgv-web-ui/ui/spinner";
 import { INSTRUMENT_GROUPS, localName, noteName, type Pitch, PITCHES } from "@/utils/music";
 import { partFilterFromParams, partFilterToPageQuery, type PartFilter } from "@/utils/filters";
 import { cn } from "@/utils/utils";
+import { chipVariants } from "@bloomper/fgv-web-ui/shell/chips";
 
 type Instrument = { id: string; nameSv: string; nameEn: string; group: string; position: number };
 
@@ -106,11 +107,7 @@ export function PartFilterControls({
         ? filter.transpositions.filter((item) => item !== pitch)
         : [...filter.transpositions, pitch],
     });
-  const chip = (active: boolean) =>
-    cn(
-      "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors",
-      active ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent"
-    );
+  const chip = (active: boolean) => chipVariants({ active });
   const check = (
     <Check
       className="size-3.5"

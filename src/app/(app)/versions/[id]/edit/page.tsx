@@ -53,10 +53,7 @@ export default async function VersionEditPage({ params }: { params: Promise<{ id
     const maxShareLinkMonths = me?.settings.maxShareLinkMonths ?? 24;
 
     return (
-      <Page
-        variant="content"
-        className="max-w-5xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title", { label: version.label })}
           eyebrow={

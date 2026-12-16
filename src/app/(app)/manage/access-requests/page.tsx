@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { LinkTabs } from "@/components/link-tabs";
+import { LinkTabs } from "@bloomper/fgv-web-ui/shell/link-tabs";
 import { getAccessRequests } from "@/lib/admin/admin.server";
 import { getMe } from "@/lib/archive/archive.server";
 import { formatDate, formatInstant } from "@/utils/format";
@@ -31,10 +31,7 @@ export default async function AccessRequestsPage({ searchParams }: { searchParam
     });
 
     return (
-      <Page
-        variant="content"
-        className="max-w-4xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           description={t("text")}
