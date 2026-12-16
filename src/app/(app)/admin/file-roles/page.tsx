@@ -11,10 +11,7 @@ export default async function FileRolesPage() {
     const roles = await getFileRoles();
 
     return (
-      <Page
-        variant="content"
-        className="max-w-3xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           description={t("text")}

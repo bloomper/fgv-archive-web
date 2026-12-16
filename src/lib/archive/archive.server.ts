@@ -166,7 +166,7 @@ const DocumentKindsQuery = graphql(`
 
 const KindDocumentsQuery = graphql(`
     query KindDocuments($kindId: ID!) {
-        documents(kindId: $kindId) { id title authors trashed spex { ...SpexBrief } versions { id } }
+        documents(kindId: $kindId) { id title authors trashed spex { ...SpexBrief posterUrl } versions { id } }
     }
 `);
 

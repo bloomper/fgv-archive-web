@@ -12,6 +12,7 @@ import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { Page } from "@bloomper/fgv-web-ui/shell/page-header";
+import { chipVariants } from "@bloomper/fgv-web-ui/shell/chips";
 
 /**
  * The start page: a greeting with the admins' text, browsing by category and year (folded into decades), and the
@@ -23,7 +24,7 @@ export default async function HomePage() {
     const locale = await getLocale();
     const [home, me] = await Promise.all([getHome(), getMe()]);
     const welcome = locale === "en" ? me?.settings.welcomeEn : me?.settings.welcomeSv;
-    const chip = "rounded-full border px-3 py-1 text-sm hover:bg-accent";
+    const chip = chipVariants();
 
     return (
       <Page variant="content">

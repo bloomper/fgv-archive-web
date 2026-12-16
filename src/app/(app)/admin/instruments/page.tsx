@@ -11,10 +11,7 @@ export default async function InstrumentsPage() {
     const instruments = await getInstruments();
 
     return (
-      <Page
-        variant="content"
-        className="max-w-4xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           description={t("text")}

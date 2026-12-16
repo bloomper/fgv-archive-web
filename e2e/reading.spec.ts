@@ -252,16 +252,28 @@ test.describe("Reading", () => {
     await sidebar.getByRole("link", { name: "Spexbok", exact: true }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: "Spexbok" })).toBeVisible();
-    const own = page.getByRole("region", { name: "FGV:s egna" });
-    await expect(own.getByText("Sångboksgruppen")).toBeVisible();
-    await own.getByRole("link", { name: "FGV:s sångbok" }).click();
+    // The spex as posters with how many documents each has; FGV's own last
+    await page
+      .getByRole("list", { name: "Spex med dokument" })
+      .getByRole("link", { name: /FGV:s egna/ })
+      .click();
+    await expect(page.getByRole("heading", { level: 1, name: "FGV:s egna" })).toBeVisible();
+    await expect(page.getByText("Sångboksgruppen")).toBeVisible();
+    await page.getByRole("link", { name: "FGV:s sångbok" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "FGV:s sångbok" })).toBeVisible();
     await expect(page.getByText("FGV:s eget dokument")).toBeVisible();
 
     await sidebar.getByRole("link", { name: "Manus", exact: true }).click();
-    await expect(
-      page.getByRole("region", { name: "Ali Baba 1985" }).getByRole("link", { name: "Ali Baba", exact: true })
-    ).toHaveAttribute("href", `/manuscripts/${uuidOf(401)}`);
+    await page
+      .getByRole("list", { name: "Spex med dokument" })
+      .getByRole("link", { name: /Ali Baba 1985/ })
+      .click();
+    await expect(page.getByRole("heading", { level: 1, name: "Ali Baba 1985" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Alla Manus" })).toHaveAttribute("href", `/documents/${uuidOf(801)}`);
+    await expect(page.getByRole("main").getByRole("link", { name: "Ali Baba", exact: true })).toHaveAttribute(
+      "href",
+      `/manuscripts/${uuidOf(401)}`
+    );
   });
 
   test("a version's own address opens it in its arrangement", async ({ page, loginAs }) => {

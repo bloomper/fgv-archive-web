@@ -1,5 +1,11 @@
 import { getTranslations } from "next-intl/server";
-import { FilterBar, FilterChoice, FilterReset, FilterSearch, FilterSelect } from "@/components/url-filters.client";
+import {
+  FilterBar,
+  FilterChoice,
+  FilterReset,
+  FilterSearch,
+  FilterSelect,
+} from "@bloomper/fgv-web-ui/shell/url-filters";
 import { getMissing } from "@/lib/archive/archive.server";
 import { spexName } from "@/utils/links";
 import { Policies } from "@/utils/policy.server";

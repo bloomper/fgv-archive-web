@@ -245,7 +245,15 @@
     "none": "Inga dokument av den här typen ännu.",
     "new": "Nytt dokument",
     "retired": "Används inte längre",
-    "trashed": "I papperskorgen"
+    "trashed": "I papperskorgen",
+    "back": "Alla {kind}",
+    "toSpex": "Till spexet",
+    "filters": "Filtrera dokumenten",
+    "search": "Spex, titel eller författare",
+    "reset": "Rensa",
+    "noMatches": "Inget matchar sökningen.",
+    "spex": "Spex med dokument",
+    "revival": "{category}, nyuppsättning"
   },
   "ArrangementPage": {
     "number": "Nummer {position}",

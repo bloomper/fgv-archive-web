@@ -9,10 +9,7 @@ export default async function ShareLinksPage() {
     const t = await getTranslations("ShareLinks");
 
     return (
-      <Page
-        variant="content"
-        className="max-w-4xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           description={t("text")}

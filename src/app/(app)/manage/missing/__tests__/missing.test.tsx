@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { FilterBar, FilterChoice } from "@/components/url-filters.client";
+import { FilterBar, FilterChoice } from "@bloomper/fgv-web-ui/shell/url-filters";
 import { MissingArrangementList, MissingManuscriptList } from "@/app/(app)/manage/missing/missing-lists";
 import { groupBySpex, parseMissingSearch } from "@/app/(app)/manage/missing/missing";
 

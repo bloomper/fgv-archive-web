@@ -1,7 +1,15 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
-import { FilterBar, FilterReset, FilterSearch, FilterSelect, FilterToggle } from "@/components/url-filters.client";
+import { SpexTile } from "@/components/archive/spex-tile";
+import {
+  FilterBar,
+  FilterReset,
+  FilterSearch,
+  FilterSelect,
+  FilterToggle,
+} from "@bloomper/fgv-web-ui/shell/url-filters";
 import { getBrowse, getSpexList } from "@/lib/archive/archive.server";
 import { ID } from "@/utils/filters";
 import { spexHref } from "@/utils/links";
@@ -71,33 +79,57 @@ export default async function SpexListPage({ searchParams }: { searchParams: Pro
             description={t("noneText")}
           />
         ) : (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6">
             {list.map((spex) => (
               <li
                 key={spex.id}
                 className="min-w-0 space-y-1.5"
               >
                 <SpexTile
-                  spex={spex}
-                  t={t}
-                />
+                  href={spexHref(spex.id)}
+                  title={spex.title ?? ""}
+                  year={spex.year}
+                  posterUrl={spex.posterUrl}
+                >
+                  {spex.categoryName && (
+                    <span className="text-muted-foreground block text-xs">{spex.categoryName}</span>
+                  )}
+                  <Counts
+                    spex={spex}
+                    t={t}
+                  />
+                </SpexTile>
                 {spex.revivals.length > 0 && (
-                  <ul
-                    className="flex flex-wrap gap-1"
-                    aria-label={t("revivals")}
-                  >
-                    {spex.revivals.map((revival) => (
-                      <li key={revival.id}>
-                        <Link
-                          href={spexHref(revival.id)}
-                          title={counts(revival, t)}
-                          className="hover:bg-accent focus-visible:ring-ring inline-flex rounded-full border px-2 py-0.5 text-xs tabular-nums focus-visible:ring-2 focus-visible:outline-none"
-                        >
-                          {t("revivalYear", { year: revival.year ?? "" })}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="space-y-1">
+                    <p
+                      aria-hidden
+                      className="text-muted-foreground text-xs font-medium"
+                    >
+                      {t("revivals")}
+                    </p>
+                    <ul
+                      className="flex flex-wrap gap-1"
+                      aria-label={t("revivals")}
+                    >
+                      {spex.revivals.map((revival) => (
+                        <li key={revival.id}>
+                          <Badge
+                            variant="outline"
+                            className="tabular-nums"
+                            render={
+                              <Link
+                                href={spexHref(revival.id)}
+                                title={counts(revival, t)}
+                                aria-label={t("revivalYear", { year: revival.year ?? "" })}
+                              />
+                            }
+                          >
+                            {revival.year}
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </li>
             ))}
@@ -117,55 +149,13 @@ const counts = (spex: Counted, t: Translate) =>
     ? t("noMaterial")
     : t("counts", { manuscripts: spex.manuscriptCount, arrangements: spex.arrangementCount });
 
-/**
- * An original as a tile: its poster from Spexipedia (its title in place of one without), title and year, category and
- * what the archive has of it and its revivals.
- */
-function SpexTile({
-  spex,
-  t,
-}: {
-  spex: Counted & {
-    id: string;
-    title?: string | null;
-    year?: number | null;
-    categoryName?: string | null;
-    posterUrl?: string | null;
-  };
-  t: Translate;
-}) {
+/** What the archive has of the spex, or, in italics, that it has nothing. */
+function Counts({ spex, t }: { spex: Counted; t: Translate }) {
   const empty = spex.manuscriptCount + spex.arrangementCount === 0;
 
   return (
-    <Link
-      href={spexHref(spex.id)}
-      className="group block space-y-1 focus-visible:outline-none"
-    >
-      <span className="bg-muted group-focus-visible:ring-ring block aspect-[3/4] overflow-hidden rounded-lg border group-focus-visible:ring-2">
-        {spex.posterUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- a public poster in Spexipedia
-          <img
-            src={spex.posterUrl}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform group-hover:scale-105"
-          />
-        ) : (
-          <span
-            aria-hidden
-            className="text-muted-foreground flex h-full items-center justify-center p-2 text-center text-sm font-semibold"
-          >
-            {spex.title}
-          </span>
-        )}
-      </span>
-      <span className="line-clamp-2 block text-sm leading-tight font-medium group-hover:underline">
-        {spex.title} <span className="text-muted-foreground font-normal tabular-nums">{spex.year}</span>
-      </span>
-      {spex.categoryName && <span className="text-muted-foreground block text-xs">{spex.categoryName}</span>}
-      <span className={empty ? "text-muted-foreground block text-xs italic" : "text-muted-foreground block text-xs"}>
-        {counts(spex, t)}
-      </span>
-    </Link>
+    <span className={empty ? "text-muted-foreground block text-xs italic" : "text-muted-foreground block text-xs"}>
+      {counts(spex, t)}
+    </span>
   );
 }

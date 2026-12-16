@@ -18,20 +18,17 @@ export default async function MaintenancePage() {
     const jobs = await getMaintenanceJobs();
 
     return (
-      <Page
-        variant="content"
-        className="max-w-2xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           description={t("text")}
         />
         <RefreshWhileRunning running={jobs.some((job) => job.running)} />
-        <ul className="space-y-4">
+        <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {jobs.map((job) => (
             <li
               key={job.job}
-              className="space-y-3 rounded-lg border p-4"
+              className="flex flex-col gap-3 rounded-lg border p-4"
             >
               <div className="flex items-start justify-between gap-2">
                 <h2 className="font-medium">{t(`jobs.${job.job}.title`)}</h2>
@@ -52,10 +49,12 @@ export default async function MaintenancePage() {
                         : t("startedAt", { at: formatInstant(job.lastStartedAt) ?? "" })}
                 </dd>
               </dl>
-              <RunJobButton
-                job={job.job}
-                running={job.running}
-              />
+              <div className="mt-auto">
+                <RunJobButton
+                  job={job.job}
+                  running={job.running}
+                />
+              </div>
             </li>
           ))}
         </ul>

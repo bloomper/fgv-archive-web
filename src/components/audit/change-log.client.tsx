@@ -10,7 +10,7 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@bloomper/fgv-web-ui/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@bloomper/fgv-web-ui/ui/table";
-import { DataFilter } from "@/components/data-filter";
+import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
 import { PeriodFilter } from "@/components/audit/period-filter.client";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { useServerState } from "@/hooks/use-server-state.client";

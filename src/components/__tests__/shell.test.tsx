@@ -12,7 +12,7 @@ import { SupportPage } from "@/components/support-page.client";
 import { HeaderSearch } from "@/components/header-search.client";
 import { LoginButton } from "@/components/login-button.client";
 import { NavSecondary } from "@bloomper/fgv-web-ui/shell/sidebar-parts";
-import { LinkSegments, LinkTabs } from "@/components/link-tabs";
+import { LinkSegments, LinkTabs } from "@bloomper/fgv-web-ui/shell/link-tabs";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { HomeSection } from "@/components/home-section";
 import { Logo } from "@bloomper/fgv-web-ui/shell/logo";
