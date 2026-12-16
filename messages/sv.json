@@ -250,8 +250,12 @@
     "toSpex": "Till spexet",
     "filters": "Filtrera dokumenten",
     "search": "Spex, titel eller författare",
+    "category": "Kategori",
+    "allCategories": "Alla kategorier",
+    "year": "År",
+    "allYears": "Alla år",
     "reset": "Rensa",
-    "noMatches": "Inget matchar sökningen.",
+    "noMatches": "Inget matchar filtret.",
     "spex": "Spex med dokument",
     "revival": "{category}, nyuppsättning"
   },

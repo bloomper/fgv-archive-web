@@ -94,3 +94,64 @@ export function groupBySpex<T extends { spex?: { id: string; title?: string | nu
     return (b.spex.year ?? 0) - (a.spex.year ?? 0) || (a.spex.title ?? "").localeCompare(b.spex.title ?? "", "sv");
   });
 }
+
+type FilterableSpex = {
+  title?: string | null;
+  year?: number | null;
+  categoryId?: string | null;
+  categoryName?: string | null;
+};
+type FilterableGroup = {
+  spex: FilterableSpex | null;
+  documents: { title?: string | null; authors?: string | null }[];
+};
+
+/** How the documents of a kind are narrowed: by text, the spex' category and year. */
+export type DocumentFilter = { q?: string | null; categoryId?: string | null; year?: number | null };
+
+/**
+ * The groups that match the filter. A category or a year keeps only spex of it, so not FGV's own; a text keeps a
+ * spex' every document when its title or year matches, else only the documents whose title or authors do.
+ */
+export function filterDocumentGroups<T extends FilterableGroup>(groups: T[], filter: DocumentFilter): T[] {
+  const q = filter.q?.trim().toLocaleLowerCase("sv") || null;
+  const matches = (text?: string | null) => !q || Boolean(text?.toLocaleLowerCase("sv").includes(q));
+
+  return groups
+    .filter(
+      (group) =>
+        (!filter.categoryId || group.spex?.categoryId === filter.categoryId) &&
+        (!filter.year || group.spex?.year === filter.year)
+    )
+    .map((group) => ({
+      ...group,
+      documents:
+        group.spex && (matches(group.spex.title) || matches(String(group.spex.year ?? "")))
+          ? group.documents
+          : group.documents.filter((document) => matches(document.title) || matches(document.authors)),
+    }))
+    .filter((group) => group.documents.length > 0);
+}
+
+/**
+ * What the groups offer to narrow by: the spex' categories by name and their years, newest first.
+ */
+export function documentFilterOptions(groups: FilterableGroup[]) {
+  const categories = new Map<string, string>();
+  const years = new Set<number>();
+
+  for (const { spex } of groups) {
+    if (spex?.categoryId) {
+      categories.set(spex.categoryId, spex.categoryName ?? spex.categoryId);
+    }
+    if (spex?.year) {
+      years.add(spex.year);
+    }
+  }
+  return {
+    categories: [...categories]
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label, "sv")),
+    years: [...years].sort((a, b) => b - a).map((year) => ({ value: String(year), label: String(year) })),
+  };
+}

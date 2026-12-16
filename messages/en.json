@@ -250,8 +250,12 @@
     "toSpex": "To the spex",
     "filters": "Filter the documents",
     "search": "Spex, title or author",
+    "category": "Category",
+    "allCategories": "All categories",
+    "year": "Year",
+    "allYears": "All years",
     "reset": "Clear",
-    "noMatches": "Nothing matches the search.",
+    "noMatches": "Nothing matches the filter.",
     "spex": "Spex with documents",
     "revival": "{category}, revival"
   },
