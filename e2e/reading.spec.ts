@@ -264,6 +264,14 @@ test.describe("Reading", () => {
     await expect(page.getByText("FGV:s eget dokument")).toBeVisible();
 
     await sidebar.getByRole("link", { name: "Manus", exact: true }).click();
+    // Narrowed as the spex list is, by category and year; FGV's own belong to neither
+    const filters = page.getByRole("search", { name: "Filtrera dokumenten" });
+    await filters.getByRole("combobox", { name: "År" }).click();
+    await page.getByRole("option", { name: "1985" }).click();
+    await expect(page).toHaveURL(/year=1985/);
+    await expect(page.getByRole("list", { name: "Spex med dokument" }).getByRole("link")).toHaveCount(1);
+    await filters.getByRole("button", { name: "Rensa" }).click();
+    await expect(page).not.toHaveURL(/year=/);
     await page
       .getByRole("list", { name: "Spex med dokument" })
       .getByRole("link", { name: /Ali Baba 1985/ })

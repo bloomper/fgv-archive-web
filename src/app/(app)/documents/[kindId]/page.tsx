@@ -5,12 +5,12 @@ import { ArrowLeft, FilePlus } from "lucide-react";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { buttonVariants } from "@bloomper/fgv-web-ui/ui/button";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
-import { FilterBar, FilterReset, FilterSearch } from "@bloomper/fgv-web-ui/shell/url-filters";
+import { FilterBar, FilterReset, FilterSearch, FilterSelect } from "@bloomper/fgv-web-ui/shell/url-filters";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { SpexTile } from "@/components/archive/spex-tile";
 import { getDocumentKinds, getKindDocuments } from "@/lib/archive/archive.server";
 import { isEditor } from "@/utils/auth";
-import { groupBySpex, kindIcon } from "@/utils/document-kinds";
+import { documentFilterOptions, filterDocumentGroups, groupBySpex, kindIcon } from "@/utils/document-kinds";
 import { ID } from "@/utils/filters";
 import { documentsHref, manuscriptHref, newDocumentHref, spexHref, spexName } from "@/utils/links";
 import { Policies } from "@/utils/policy.server";
@@ -19,11 +19,12 @@ import { withPolicyPage } from "@/utils/route.server";
 /** The address' value of `spex` for FGV's own documents, of no spex. */
 const OWN = "own";
 
-type Search = { spex?: string; q?: string };
+type Search = { spex?: string; q?: string; category?: string; year?: string };
 
 /**
  * The documents of a kind. First the spex that have any, as their posters with how many each has, newest spex first
- * and FGV's own, of no spex, last; a search narrows them by the spex' or the documents' titles and authors. Choosing
+ * and FGV's own, of no spex, last; the filters narrow them by the spex' category and year, and a search by the spex' or
+ * the documents' titles and authors, as on the spex list. Choosing
  * one (`?spex=<id>`, or `?spex=own`) shows its documents; with a search, a spex with a single hit leads straight to it.
  */
 export default async function DocumentsPage({
@@ -128,17 +129,11 @@ export default async function DocumentsPage({
       );
     }
 
-    const q = search.q?.trim().slice(0, 100).toLocaleLowerCase("sv") || null;
-    const matches = (text?: string | null) => !q || Boolean(text?.toLocaleLowerCase("sv").includes(q));
-    const shown = groups
-      .map((group) => ({
-        ...group,
-        documents:
-          group.spex && (matches(group.spex.title) || matches(String(group.spex.year ?? "")))
-            ? group.documents
-            : group.documents.filter((document) => matches(document.title) || matches(document.authors)),
-      }))
-      .filter((group) => group.documents.length > 0);
+    const q = search.q?.trim().slice(0, 100) || null;
+    const categoryId = search.category && ID.test(search.category) ? search.category : null;
+    const year = /^\d{4}$/.test(search.year ?? "") ? Number(search.year) : null;
+    const options = documentFilterOptions(groups);
+    const shown = filterDocumentGroups(groups, { q, categoryId, year });
 
     return (
       <Page variant="content">
@@ -151,14 +146,30 @@ export default async function DocumentsPage({
         {groups.length > 0 && (
           <FilterBar
             label={t("filters")}
-            values={{ q: search.q?.trim() || undefined }}
+            values={{
+              q: q ?? undefined,
+              category: categoryId ?? undefined,
+              year: year ? String(year) : undefined,
+            }}
           >
             <FilterSearch
               name="q"
               label={t("search")}
             />
+            <FilterSelect
+              name="category"
+              label={t("category")}
+              allLabel={t("allCategories")}
+              options={options.categories}
+            />
+            <FilterSelect
+              name="year"
+              label={t("year")}
+              allLabel={t("allYears")}
+              options={options.years}
+            />
             <FilterReset
-              names={["q"]}
+              names={["q", "category", "year"]}
               label={t("reset")}
             />
           </FilterBar>
