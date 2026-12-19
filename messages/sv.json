@@ -4,7 +4,7 @@
   },
   "Meta": {
     "title": "Spexarkiv",
-    "description": "Spexens manus och arrangemang"
+    "description": "Spexens manus, noter, böcker och andra dokument"
   },
   "Common": {
     "login": "Logga in",
@@ -80,7 +80,7 @@
   "About": {
     "title": "Om",
     "heading": "Om Spexarkiv",
-    "description": "Spexarkiv tillhandahålls av FGV och samlar spexens manus och arrangemang, med sina versioner genom åren.",
+    "description": "Spexarkiv tillhandahålls av FGV och samlar spexens dokument genom åren: manus, program, noter, böcker, pressklipp, trycksaker och mycket annat, med sina versioner.",
     "behindTheScenes": "Bakom kulisserna",
     "feedback": "Tyck till",
     "feedbackDescription": "Vi värdesätter dina åsikter. Har du förslag på förbättringar eller har du hittat en bugg? Hör gärna av dig på {email}.",
@@ -120,7 +120,7 @@
     "title": "Spexarkiv",
     "mustBeLoggedIn": "Du behöver vara inloggad med ditt FGV-konto för att läsa manus och noter.",
     "greeting": "Hej {name}!",
-    "intro": "Här finns spexens manus och arrangemang genom åren: läs dem här, på en surfplatta på notstället, eller ladda ner dem.",
+    "intro": "Här finns spexens dokument genom åren: manus, program, noter, böcker, pressklipp och mycket annat. Läs dem här, på en surfplatta på notstället, eller ladda ner dem.",
     "browse": "Bläddra",
     "withMaterial": "Spex med material",
     "recent": "Senast tillagt och ändrat",
@@ -163,7 +163,8 @@
     "versions": "{count, plural, one {# version} other {# versioner}}",
     "createArrangement": "Skapa arrangemang",
     "createArrangementOf": "Skapa arrangemang för {title}",
-    "share": "Dela spexets material ({count, plural, one {# version} other {# versioner}})"
+    "share": "Dela spexets material ({count, plural, one {# version} other {# versioner}})",
+    "revivalYear": "Nyuppsättning {year}"
   },
   "SpexParts": {
     "title": "Stämmor i {spex}",

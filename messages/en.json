@@ -4,7 +4,7 @@
   },
   "Meta": {
     "title": "Spexarkiv",
-    "description": "The spex' manuscripts and arrangements"
+    "description": "The spex' manuscripts, sheet music, books and other documents"
   },
   "Common": {
     "login": "Log in",
@@ -80,7 +80,7 @@
   "About": {
     "title": "About",
     "heading": "About Spexarkiv",
-    "description": "Spexarkiv is provided by FGV and collects the spex' manuscripts and arrangements, with their versions over the years.",
+    "description": "Spexarkiv is provided by FGV and collects the spex' documents through the years: manuscripts, programmes, sheet music, books, press cuttings, printed matter and much more, with their versions.",
     "behindTheScenes": "Behind the scenes",
     "feedback": "Feedback",
     "feedbackDescription": "We value your opinion. Do you have suggestions for improvements or have you found a bug? Get in touch at {email}.",
@@ -120,7 +120,7 @@
     "title": "Spexarkiv",
     "mustBeLoggedIn": "Log in with your FGV account to read manuscripts and sheet music.",
     "greeting": "Hi {name}!",
-    "intro": "The spex' manuscripts and arrangements through the years: read them here, on a tablet on the music stand, or download them.",
+    "intro": "The spex' documents through the years: manuscripts, programmes, sheet music, books, press cuttings and much more. Read them here, on a tablet on the music stand, or download them.",
     "browse": "Browse",
     "withMaterial": "Spex with material",
     "recent": "Recently added and changed",
@@ -163,7 +163,8 @@
     "versions": "{count, plural, one {# version} other {# versions}}",
     "createArrangement": "Create arrangement",
     "createArrangementOf": "Create the arrangement of {title}",
-    "share": "Share the spex' material ({count, plural, one {# version} other {# versions}})"
+    "share": "Share the spex' material ({count, plural, one {# version} other {# versions}})",
+    "revivalYear": "Revival {year}"
   },
   "SpexParts": {
     "title": "Parts of {spex}",

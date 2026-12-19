@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Spexarkiv",
     short_name: "Spexarkiv",
-    description: "Spexens manus och arrangemang",
+    description: "Spexens manus, noter, böcker och andra dokument",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

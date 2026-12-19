@@ -64,12 +64,10 @@ export default async function SpexPage({ params }: { params: Promise<{ id: strin
     return (
       <Page variant="content">
         <header className="space-y-2">
-          <p className="text-muted-foreground text-sm">
-            {[spex.categoryName, spex.revival ? t("revival") : null].filter(Boolean).join(" · ")}
+          <p className="text-link text-sm tracking-[0.15em] tabular-nums">
+            {[spex.year, spex.categoryName, spex.revival ? t("revival") : null].filter(Boolean).join(" · ")}
           </p>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            {spex.title} <span className="text-muted-foreground tabular-nums">{spex.year}</span>
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{spex.title}</h1>
           {spex.original && (
             <p className="text-sm">
               {t("revivalOf")}{" "}
@@ -91,9 +89,10 @@ export default async function SpexPage({ params }: { params: Promise<{ id: strin
                 <Link
                   key={revival.id}
                   href={spexHref(revival.id)}
-                  className="hover:bg-accent rounded-md border px-2 py-0.5"
+                  aria-label={t("revivalYear", { year: revival.year ?? "" })}
+                  className="hover:border-primary/60 hover:text-link rounded-md border px-2 py-0.5 tabular-nums transition-colors"
                 >
-                  {spexName(revival)}
+                  {revival.year}
                 </Link>
               ))}
             </nav>

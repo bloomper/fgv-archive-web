@@ -2,7 +2,8 @@
 
 ## Overview
 
-Spexarkiv Web is the frontend of Spexarkiv, FGV's archive of the spex' manuscripts and musical arrangements.
+Spexarkiv Web is the frontend of Spexarkiv, FGV's archive of the spex' documents: manuscripts,
+programmes, sheet music, books, press cuttings and more.
 Readers browse the spex, read manuscripts and scores in the page (pdf.js, also on a tablet on a music stand), filter
 parts by instrument and transposition, download files, versions and parts as zips, search the files' text, and ask for
 access to restricted material. Editors keep the numbers of each spex, upload files, edit versions and make share

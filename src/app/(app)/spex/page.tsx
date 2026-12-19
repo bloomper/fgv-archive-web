@@ -100,10 +100,11 @@ export default async function SpexListPage({ searchParams }: { searchParams: Pro
                   />
                 </SpexTile>
                 {spex.revivals.length > 0 && (
-                  <div className="space-y-1">
+                  // The rule at the side holds the heading and the years together, apart from the original's own lines
+                  <div className="border-primary/50 mt-2 space-y-1 border-l-2 pl-2">
                     <p
                       aria-hidden
-                      className="text-muted-foreground text-xs font-medium"
+                      className="text-xs font-medium"
                     >
                       {t("revivals")}
                     </p>
