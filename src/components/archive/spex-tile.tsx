@@ -4,7 +4,7 @@ import type { LucideIcon } from "lucide-react";
 
 /**
  * A spex as a tile: its poster from Spexipedia (its title in place of one without, or an icon for what is no spex's),
- * the title and year, and lines of its own below. `count` sits on the poster's corner, e.g. how many documents of a
+ * the year and, below it, the title as in Spexipedia, and lines of its own below. `count` sits on the poster's corner, e.g. how many documents of a
  * kind the spex has. The list of spex and the documents of a kind both show spex this way.
  */
 export function SpexTile({
@@ -33,7 +33,7 @@ export function SpexTile({
       href={href}
       className="group block space-y-1 focus-visible:outline-none"
     >
-      <span className="bg-muted group-focus-visible:ring-ring relative block aspect-[3/4] overflow-hidden rounded-lg border group-focus-visible:ring-2">
+      <span className="bg-muted group-focus-visible:ring-ring group-hover:border-primary/60 relative block aspect-[3/4] overflow-hidden rounded-lg border transition-colors group-focus-visible:ring-2">
         {posterUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- a public poster in Spexipedia
           <img
@@ -60,8 +60,9 @@ export function SpexTile({
           </span>
         )}
       </span>
-      <span className="line-clamp-2 block text-sm leading-tight font-medium group-hover:underline">
-        {title} {year && <span className="text-muted-foreground font-normal tabular-nums">{year}</span>}
+      {year && <span className="text-link block pt-1 text-xs tracking-[0.15em] tabular-nums">{year}</span>}{" "}
+      <span className="group-hover:text-link group-focus-visible:text-link line-clamp-2 block text-sm leading-tight font-medium transition-colors">
+        {title}
       </span>
       {children}
     </Link>

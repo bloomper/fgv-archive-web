@@ -12,14 +12,14 @@ test.describe("Reading", () => {
     await loginAs("user");
     await page.goto("/spex");
 
-    const aliBaba = page.getByRole("link", { name: /^Ali Baba 1985/ });
+    const aliBaba = page.getByRole("link", { name: /1985 Ali Baba/ });
     await expect(aliBaba.locator("img")).toHaveAttribute("src", /^data:image\/svg\+xml/);
     await expect(aliBaba).toHaveAttribute("href", `/spex/${ALI_BABA}`);
     await expect(
       page.getByRole("list", { name: "Nyuppsättningar" }).getByRole("link", { name: "Nyuppsättning 2028" })
     ).toHaveAttribute("href", `/spex/${uuidOf(12)}`);
     // Without a poster, the title stands in its place
-    const nobel = page.getByRole("link", { name: /^Nobel 1975/ });
+    const nobel = page.getByRole("link", { name: /^1975 Nobel/ });
     await expect(nobel.locator("img")).toHaveCount(0);
     await expect(nobel).toContainText("Inget material");
   });
@@ -27,7 +27,7 @@ test.describe("Reading", () => {
   test("a user browses from a spex to an arrangement and reads its score", async ({ page, loginAs }) => {
     await loginAs("user");
     await page.locator('[data-slot="sidebar"]:visible').getByRole("link", { name: "Spex", exact: true }).click();
-    await page.getByRole("link", { name: /^Ali Baba 1985/ }).click();
+    await page.getByRole("link", { name: /1985 Ali Baba/ }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: /Ali Baba/ })).toBeVisible();
     const numbers = page.getByRole("list", { name: "Nummer" });
@@ -274,7 +274,7 @@ test.describe("Reading", () => {
     await expect(page).not.toHaveURL(/year=/);
     await page
       .getByRole("list", { name: "Spex med dokument" })
-      .getByRole("link", { name: /Ali Baba 1985/ })
+      .getByRole("link", { name: /1985 Ali Baba/ })
       .click();
     await expect(page.getByRole("heading", { level: 1, name: "Ali Baba 1985" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Alla Manus" })).toHaveAttribute("href", `/documents/${uuidOf(801)}`);
