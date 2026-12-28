@@ -11,7 +11,7 @@ import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { NativeSelect, NativeSelectOption } from "@bloomper/fgv-web-ui/ui/native-select";
 import { type PickedSpex, SpexPicker } from "@/components/spex/spex-picker.client";
-import { useServerState } from "@/hooks/use-server-state.client";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 import { setBookSongsAction, spexNumbersAction } from "@/app/(app)/manage/actions.server";
 import { spexName } from "@/utils/links";
 

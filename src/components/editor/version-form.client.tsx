@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Plus, X } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Checkbox } from "@bloomper/fgv-web-ui/ui/checkbox";
-import { DatePicker } from "@/components/date-picker.client";
+import { DatePicker } from "@bloomper/fgv-web-ui/shell/date-picker";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { NativeSelect, NativeSelectOption } from "@bloomper/fgv-web-ui/ui/native-select";

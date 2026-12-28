@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { LogoutButton } from "@/components/logout-button.client";
+import { LogoutButton } from "@bloomper/fgv-web-ui/shell/logout-button";
 import { requireUser } from "@/utils/auth.server";
 import { hasAccess } from "@/utils/auth";
 import { NoAccessPage as FgvNoAccessPage } from "@bloomper/fgv-web-ui/shell/status-pages";

@@ -7,8 +7,8 @@ import { SidebarProvider } from "@bloomper/fgv-web-ui/ui/sidebar";
 import { TooltipProvider } from "@bloomper/fgv-web-ui/ui/tooltip";
 import { AppSidebar } from "@/components/app-sidebar.client";
 import { SiteHeader } from "@/components/site-header.client";
-import { AboutPage } from "@/components/about-page.client";
-import { SupportPage } from "@/components/support-page.client";
+import { AboutPage } from "@bloomper/fgv-web-ui/shell/about-page";
+import { SupportPage } from "@bloomper/fgv-web-ui/shell/support-page";
 import { HeaderSearch } from "@/components/header-search.client";
 import { LoginButton } from "@/components/login-button.client";
 import { NavSecondary } from "@bloomper/fgv-web-ui/shell/sidebar-parts";
@@ -18,7 +18,7 @@ import { HomeSection } from "@/components/home-section";
 import { Logo } from "@bloomper/fgv-web-ui/shell/logo";
 import { LogoHome } from "@bloomper/fgv-web-ui/shell/logo-home";
 import { LogoText } from "@bloomper/fgv-web-ui/shell/logo-text";
-import { Umami } from "@/components/umami";
+import { Umami } from "@bloomper/fgv-web-ui/server/umami";
 
 const mocks = vi.hoisted(() => ({ push: vi.fn(), pathname: "/", params: "" }));
 
@@ -40,7 +40,7 @@ vi.mock("next/link", () => ({
 vi.mock("next/script", () => ({ default: (props: { src: string }) => <script data-src={props.src} /> }));
 vi.mock("next/server", () => ({ connection: async () => undefined }));
 vi.mock("@bloomper/fgv-web-ui/hooks/use-is-client", () => ({ useIsClient: () => true }));
-vi.mock("@/components/nav-user.client", () => ({ NavUser: () => <span>nav-user</span> }));
+vi.mock("@bloomper/fgv-web-ui/shell/nav-user", () => ({ NavUser: () => <span>nav-user</span> }));
 vi.mock("@bloomper/fgv-web-ui/shell/app-switcher", () => ({
   AppSwitcher: ({ title }: { title: string }) => <span>{title}</span>,
 }));

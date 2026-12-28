@@ -4,7 +4,7 @@ import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
 import { isAdmin } from "@/utils/auth";
-import { type AuditSearch, auditSearchOf } from "@/utils/audit";
+import { type AuditSearch, auditSearchOf } from "@bloomper/fgv-web-ui/shell/audit";
 import { loadAuditPage } from "./actions.server";
 import { auditLink, ENTITY_TYPES } from "./links";
 

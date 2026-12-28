@@ -12,7 +12,7 @@ import { Textarea } from "@bloomper/fgv-web-ui/ui/textarea";
 import { type PickedSpex, SpexPicker } from "@/components/spex/spex-picker.client";
 import { createManuscriptAction } from "@/app/(app)/manage/actions.server";
 import { manuscriptHref, versionEditHref } from "@/utils/links";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 /**
  * A new document of a kind, for an original spex or of FGV's own (no spex), with its first version, "Original",

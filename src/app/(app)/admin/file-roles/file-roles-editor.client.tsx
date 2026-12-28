@@ -9,7 +9,7 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
-import { useServerState } from "@/hooks/use-server-state.client";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 import type { ActionResult } from "@/lib/graphql.server";
 import { localName } from "@/utils/music";
 import {

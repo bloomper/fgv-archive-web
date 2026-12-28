@@ -7,7 +7,7 @@ const push = vi.fn();
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn(), refresh: vi.fn() }) }));
-vi.mock("@/utils/umami", () => ({ track }));
+vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track }));
 
 const openPalette = async () => {
   const user = userEvent.setup();

@@ -8,8 +8,6 @@
   },
   "Common": {
     "login": "Log in",
-    "logout": "Log out",
-    "loggedOut": "You are logged out",
     "save": "Save",
     "cancel": "Cancel",
     "add": "Add",
@@ -17,18 +15,13 @@
     "delete": "Delete",
     "edit": "Edit",
     "reload": "Reload",
-    "chooseFile": "Choose file…",
-    "noFileChosen": "No file chosen",
     "confirm": "Confirm",
     "loading": "Loading…",
     "saved": "Saved",
-    "myFgvAccount": "My FGV account",
     "search": "Search",
     "selected": "{count, plural, =1 {# selected} other {# selected}}",
-    "reset": "Reset",
     "resetFilters": "Reset filters",
     "noFilterMatchHeading": "No data found",
-    "noFilterMatchDescription": "Try adjusting your filters or search query to find what you're looking for.",
     "rowsPerPage": "Rows per page",
     "pageOf": "Page {page} of {pages}",
     "firstPage": "First page",
@@ -36,26 +29,7 @@
     "nextPage": "Next page",
     "lastPage": "Last page",
     "clearSearch": "Clear search",
-    "datePlaceholder": "YYYY-MM-DD",
-    "pickDate": "Pick a date",
-    "loadMore": "Load more",
-    "clearDate": "Clear date",
-    "validation": {
-      "valueMissing": "Please fill in this field.",
-      "selectMissing": "Please select an option.",
-      "checkboxMissing": "Please tick this box to continue.",
-      "fileMissing": "Please choose a file.",
-      "email": "Please enter a valid email address.",
-      "url": "Please enter a valid web address.",
-      "number": "Please enter a number.",
-      "format": "Please enter a value in the right format.",
-      "patternWithHint": "Please enter a value in the right format: {hint}",
-      "tooShort": "Please enter at least {min} characters.",
-      "tooLong": "Please enter at most {max} characters.",
-      "rangeUnderflow": "The value must be at least {min}.",
-      "rangeOverflow": "The value must be at most {max}.",
-      "step": "Please enter a valid value."
-    }
+    "datePlaceholder": "YYYY-MM-DD"
   },
   "LoginError": {
     "title": "Login failed",
@@ -80,19 +54,11 @@
   "About": {
     "title": "About",
     "heading": "About Spexarkiv",
-    "description": "Spexarkiv is provided by FGV and collects the spex' documents through the years: manuscripts, programmes, sheet music, books, press cuttings, printed matter and much more, with their versions.",
-    "behindTheScenes": "Behind the scenes",
-    "feedback": "Feedback",
-    "feedbackDescription": "We value your opinion. Do you have suggestions for improvements or have you found a bug? Get in touch at {email}.",
-    "feedbackAction": "Send an email"
+    "description": "Spexarkiv is provided by FGV and collects the spex' documents through the years: manuscripts, programmes, sheet music, books, press cuttings, printed matter and much more, with their versions."
   },
   "Support": {
     "title": "Support",
-    "heading": "How can we help?",
-    "description": "Found a technical problem, or trouble logging in or reading a file? We are happy to help.",
-    "contact": "Contact support",
-    "contactDescription": "Describe your problem as clearly as possible. Get in touch at {email}.",
-    "contactAction": "Send a support request"
+    "description": "Found a technical problem, or trouble logging in or reading a file? We are happy to help."
   },
   "Nav": {
     "home": "Home",
@@ -788,20 +754,6 @@
     "succeeded": "Succeeded {at}",
     "failed": "Failed, started {at}",
     "startedAt": "Started {at}",
-    "runNow": "Run now",
-    "started": "{job} has started. It runs in the background.",
-    "alreadyRunning": "{job} is already running.",
-    "sync": {
-      "title": "Changes from Spexipedia",
-      "text": "Spex, categories and other base data are copied from Spexipedia's change feed every five minutes.",
-      "lastSuccess": "Last pulled without errors",
-      "never": "Never",
-      "lastError": "Latest error",
-      "noneSkipped": "No changes have been skipped.",
-      "skipped": "{count, plural, one {# change has been skipped} other {# changes have been skipped}}",
-      "skippedText": "A change that fails five pulls in a row is skipped, so that the ones after it are not held up. The copy lacks it until the record is changed again in Spexipedia.",
-      "change": "{change} of {kind}, skipped {at}"
-    },
     "jobs": {
       "SPEX_REFRESH": {
         "title": "Spex refresh",
@@ -834,29 +786,6 @@
     "title": "Change log",
     "text": "Your own changes to the archive.",
     "textAdmin": "Every change to the archive and the settings.",
-    "when": "When",
-    "who": "Who",
-    "what": "What",
-    "event": "Event",
-    "filters": "Filter the change log",
-    "search": "Search the summaries…",
-    "typeLabel": "Kind",
-    "allTypes": "All kinds",
-    "actionLabel": "Event",
-    "allActions": "All events",
-    "everyone": "Everyone",
-    "from": "From",
-    "to": "To",
-    "reset": "Clear the filter",
-    "count": "{count, plural, =0 {No changes} one {# change} other {# changes}}",
-    "none": "No changes yet.",
-    "noneFiltered": "No changes match the filter.",
-    "oneRecord": "Showing the changes of one record.",
-    "allRecords": "Show all records",
-    "history": "History",
-    "historyOf": "History of {summary}",
-    "recordHistory": "Changes",
-    "allChanges": "All {count} changes",
     "action": {
       "CREATE": "Created",
       "UPDATE": "Changed",
@@ -880,14 +809,7 @@
       "SETTINGS": "Settings",
       "TRASH": "Trash",
       "ACCESS_REQUEST": "Access request"
-    },
-    "period": "Period",
-    "details": "Show details",
-    "openRecord": "Open record",
-    "noneText": "Changes show up here as they are made.",
-    "untilNow": "today",
-    "pickStart": "Pick the first day.",
-    "pickEnd": "Pick the last day, or close to see up to today."
+    }
   },
   "YearBrowser": {
     "decade": "{decade}s",

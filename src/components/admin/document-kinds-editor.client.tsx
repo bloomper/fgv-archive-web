@@ -13,7 +13,7 @@ import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { Textarea } from "@bloomper/fgv-web-ui/ui/textarea";
 import { Checkbox } from "@bloomper/fgv-web-ui/ui/checkbox";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
-import { useServerState } from "@/hooks/use-server-state.client";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 import type { ActionResult } from "@/lib/graphql.server";
 import { kindIcon, parseAliases } from "@/utils/document-kinds";
 import { localName } from "@/utils/music";

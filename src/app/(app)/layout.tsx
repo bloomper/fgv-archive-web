@@ -15,7 +15,7 @@ import { LanguageToggle } from "@bloomper/fgv-web-ui/shell/toggles";
 import { DialogsProvider } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { requireUser } from "@/utils/auth.server";
 import { hasAccess, RETURN_TO_HEADER, silentLoginHref, SSO_CHECKED_COOKIE } from "@/utils/auth";
-import { Umami } from "@/components/umami";
+import { Umami } from "@bloomper/fgv-web-ui/server/umami";
 import { getDocumentKinds } from "@/lib/archive/archive.server";
 import { menuKinds } from "@/utils/document-kinds";
 

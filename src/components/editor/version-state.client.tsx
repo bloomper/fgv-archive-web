@@ -16,7 +16,7 @@ import {
   trashVersionAction,
 } from "@/app/(app)/manage/actions.server";
 import { versionEditHref } from "@/utils/links";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 /**
  * Publishing, recommending, copying and the trash for a version; admins delete a trashed version for good.

@@ -16,7 +16,7 @@ import {
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { Textarea } from "@bloomper/fgv-web-ui/ui/textarea";
 import { accessRequestAction } from "@/app/(app)/actions.server";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 /**
  * A restricted version's notice for users who may not open it, with "Ask for access": the editors get an email with the

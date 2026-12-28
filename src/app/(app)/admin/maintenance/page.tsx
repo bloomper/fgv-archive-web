@@ -1,12 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
-import { getMaintenanceJobs } from "@/lib/admin/admin.server";
+import { getMaintenanceJobs, getSpexipediaSync } from "@/lib/admin/admin.server";
 import { formatInstant } from "@/utils/format";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
+import { runMaintenanceJobAction } from "../actions.server";
 import { RefreshWhileRunning } from "./refresh-while-running.client";
-import { RunJobButton } from "./run-job-button.client";
-import { SpexipediaSyncStatus } from "./spexipedia-sync-status";
+import { RunJobButton } from "@bloomper/fgv-web-ui/shell/run-job-button";
+import { SpexipediaSyncStatus } from "@bloomper/fgv-web-ui/shell/spexipedia-sync-status";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /**
@@ -15,7 +16,7 @@ import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 export default async function MaintenancePage() {
   return withPolicyPage(Policies.admin.requireAdmin, async () => {
     const t = await getTranslations("AdminMaintenance");
-    const jobs = await getMaintenanceJobs();
+    const [jobs, sync] = await Promise.all([getMaintenanceJobs(), getSpexipediaSync()]);
 
     return (
       <Page variant="content">
@@ -52,13 +53,15 @@ export default async function MaintenancePage() {
               <div className="mt-auto">
                 <RunJobButton
                   job={job.job}
+                  title={t(`jobs.${job.job}.title`)}
+                  run={runMaintenanceJobAction}
                   running={job.running}
                 />
               </div>
             </li>
           ))}
         </ul>
-        <SpexipediaSyncStatus />
+        <SpexipediaSyncStatus sync={sync} />
       </Page>
     );
   });

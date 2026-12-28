@@ -12,7 +12,7 @@ import { Textarea } from "@bloomper/fgv-web-ui/ui/textarea";
 import { NativeSelect, NativeSelectOption } from "@bloomper/fgv-web-ui/ui/native-select";
 import { type PickedSpex, SpexPicker } from "@/components/spex/spex-picker.client";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
-import { useServerState } from "@/hooks/use-server-state.client";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 import {
   createVersionAction,
   trashParentAction,

@@ -31,7 +31,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@bloomper
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import type { Role } from "@/types/auth";
 import { isAdmin, isEditor } from "@/utils/auth";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 import { type DocumentKindBrief, kindIcon } from "@/utils/document-kinds";
 import { documentsHref } from "@/utils/links";
 
