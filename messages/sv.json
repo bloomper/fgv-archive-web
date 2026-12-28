@@ -8,8 +8,6 @@
   },
   "Common": {
     "login": "Logga in",
-    "logout": "Logga ut",
-    "loggedOut": "Du är utloggad",
     "save": "Spara",
     "cancel": "Avbryt",
     "add": "Lägg till",
@@ -17,18 +15,13 @@
     "delete": "Radera",
     "edit": "Redigera",
     "reload": "Ladda om",
-    "chooseFile": "Välj fil…",
-    "noFileChosen": "Ingen fil vald",
     "confirm": "Bekräfta",
     "loading": "Laddar…",
     "saved": "Sparat",
-    "myFgvAccount": "Mitt FGV-konto",
     "search": "Sök",
     "selected": "{count, plural, =1 {# vald} other {# valda}}",
-    "reset": "Återställ",
     "resetFilters": "Återställ filter",
     "noFilterMatchHeading": "Ingen data hittades",
-    "noFilterMatchDescription": "Prova att ändra din filtrering eller sökord för att hitta det du letar efter.",
     "rowsPerPage": "Rader per sida",
     "pageOf": "Sida {page} av {pages}",
     "firstPage": "Första sidan",
@@ -36,26 +29,7 @@
     "nextPage": "Nästa sida",
     "lastPage": "Sista sidan",
     "clearSearch": "Rensa sökningen",
-    "datePlaceholder": "ÅÅÅÅ-MM-DD",
-    "pickDate": "Välj datum",
-    "loadMore": "Visa fler",
-    "clearDate": "Rensa datum",
-    "validation": {
-      "valueMissing": "Fyll i det här fältet.",
-      "selectMissing": "Välj ett alternativ.",
-      "checkboxMissing": "Kryssa i den här rutan för att fortsätta.",
-      "fileMissing": "Välj en fil.",
-      "email": "Ange en giltig e-postadress.",
-      "url": "Ange en giltig webbadress.",
-      "number": "Ange ett tal.",
-      "format": "Ange ett värde i rätt format.",
-      "patternWithHint": "Ange ett värde i rätt format: {hint}",
-      "tooShort": "Ange minst {min} tecken.",
-      "tooLong": "Ange högst {max} tecken.",
-      "rangeUnderflow": "Värdet måste vara minst {min}.",
-      "rangeOverflow": "Värdet får vara högst {max}.",
-      "step": "Ange ett giltigt värde."
-    }
+    "datePlaceholder": "ÅÅÅÅ-MM-DD"
   },
   "LoginError": {
     "title": "Inloggningen misslyckades",
@@ -80,19 +54,11 @@
   "About": {
     "title": "Om",
     "heading": "Om Spexarkiv",
-    "description": "Spexarkiv tillhandahålls av FGV och samlar spexens dokument genom åren: manus, program, noter, böcker, pressklipp, trycksaker och mycket annat, med sina versioner.",
-    "behindTheScenes": "Bakom kulisserna",
-    "feedback": "Tyck till",
-    "feedbackDescription": "Vi värdesätter dina åsikter. Har du förslag på förbättringar eller har du hittat en bugg? Hör gärna av dig på {email}.",
-    "feedbackAction": "Skicka ett e-postmeddelande"
+    "description": "Spexarkiv tillhandahålls av FGV och samlar spexens dokument genom åren: manus, program, noter, böcker, pressklipp, trycksaker och mycket annat, med sina versioner."
   },
   "Support": {
     "title": "Support",
-    "heading": "Hur kan vi hjälpa till?",
-    "description": "Har du hittat ett tekniskt fel, eller har du problem med att logga in eller läsa en fil? Vi hjälper dig gärna.",
-    "contact": "Kontakta supporten",
-    "contactDescription": "Beskriv ditt problem så tydligt som möjligt. Hör av dig till oss på {email}.",
-    "contactAction": "Skicka ett supportärende"
+    "description": "Har du hittat ett tekniskt fel, eller har du problem med att logga in eller läsa en fil? Vi hjälper dig gärna."
   },
   "Nav": {
     "home": "Hem",
@@ -788,20 +754,6 @@
     "succeeded": "Lyckades {at}",
     "failed": "Misslyckades, startade {at}",
     "startedAt": "Startade {at}",
-    "runNow": "Kör nu",
-    "started": "{job} har startat. Det körs i bakgrunden.",
-    "alreadyRunning": "{job} körs redan.",
-    "sync": {
-      "title": "Ändringar från Spexipedia",
-      "text": "Spex, kategorier och andra basdata kopieras från Spexipedias ändringsflöde var femte minut.",
-      "lastSuccess": "Senast hämtat utan fel",
-      "never": "Aldrig",
-      "lastError": "Senaste fel",
-      "noneSkipped": "Inga ändringar har hoppats över.",
-      "skipped": "{count, plural, one {# ändring har hoppats över} other {# ändringar har hoppats över}}",
-      "skippedText": "En ändring som misslyckas fem hämtningar i rad hoppas över, så att de som kommer efter inte fastnar. Kopian saknar den tills posten ändras igen i Spexipedia.",
-      "change": "{change} av {kind}, överhoppad {at}"
-    },
     "jobs": {
       "SPEX_REFRESH": {
         "title": "Uppdatering av spex",
@@ -834,29 +786,6 @@
     "title": "Ändringslogg",
     "text": "Dina egna ändringar i arkivet.",
     "textAdmin": "Alla ändringar i arkivet och inställningarna.",
-    "when": "När",
-    "who": "Vem",
-    "what": "Vad",
-    "event": "Händelse",
-    "filters": "Filtrera ändringsloggen",
-    "search": "Sök i beskrivningen…",
-    "typeLabel": "Sort",
-    "allTypes": "Alla sorter",
-    "actionLabel": "Händelse",
-    "allActions": "Alla händelser",
-    "everyone": "Alla",
-    "from": "Från och med",
-    "to": "Till och med",
-    "reset": "Rensa filtret",
-    "count": "{count, plural, =0 {Inga ändringar} one {# ändring} other {# ändringar}}",
-    "none": "Inga ändringar ännu.",
-    "noneFiltered": "Inga ändringar matchar filtret.",
-    "oneRecord": "Visar ändringarna av en post.",
-    "allRecords": "Visa alla poster",
-    "history": "Historik",
-    "historyOf": "Historik för {summary}",
-    "recordHistory": "Ändringar",
-    "allChanges": "Alla {count} ändringar",
     "action": {
       "CREATE": "Skapad",
       "UPDATE": "Ändrad",
@@ -880,14 +809,7 @@
       "SETTINGS": "Inställningar",
       "TRASH": "Papperskorg",
       "ACCESS_REQUEST": "Åtkomstförfrågan"
-    },
-    "period": "Period",
-    "details": "Visa detaljer",
-    "openRecord": "Öppna posten",
-    "noneText": "Ändringar syns här när de görs.",
-    "untilNow": "i dag",
-    "pickStart": "Välj första dagen.",
-    "pickEnd": "Välj sista dagen, eller stäng för att se fram till i dag."
+    }
   },
   "YearBrowser": {
     "decade": "{decade}-talet",

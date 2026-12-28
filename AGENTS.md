@@ -32,7 +32,7 @@ shadcn, dialogs, change log, CI) comes from `fgv-spexify-web`; keep them alike.
 - Cache Components is on. A page that fetches at the top needs a `loading.tsx`, and `(app)/layout.tsx` keeps
   `export const instant = false`. The root layout's metadata stays static.
 - Cache Components keeps visited pages alive, so a client component that copies a server prop into state uses
-  `useServerState` (`src/hooks/use-server-state.client.ts`), never `useState(prop)`; a form whose fields start from the
+  `useServerState` (`@bloomper/fgv-web-ui/hooks/use-server-state`), never `useState(prop)`; a form whose fields start from the
   server's values is keyed by the record's `lastModifiedAt` (`VersionForm`) or its content (`SettingsForm`).
 - Locale is a cookie (`sv` default); messages in `messages/{sv,en}.json`, kept in step by `src/__tests__/messages.test.ts`.
 - Auth: Better Auth + Keycloak, stateless. Its `/get-access-token`, `/refresh-token` and `/account-info` routes are
@@ -69,6 +69,11 @@ The theme, the shadcn components and the application shell come from `@bloomper/
 - The shell's texts live in the package under `FgvUi`; `withFgvMessages` adds them wherever messages are loaded
   (`src/i18n/request.ts`, `src/app/layout.tsx`, `changeLocale` in `src/app/provider.client.tsx`), and
   `FgvShellProvider` there hands the shell `changeLocale` and Umami's `track`.
+- What every application does alike is the package's too, never a local copy: `AppProvider` (wrapped in
+  `src/app/provider.client.tsx`), `NavUser`, `LogoutButton`, the About, Support and error pages, `FormValidation`,
+  `DatePicker`, `FileInput`, `SubmitButton`, `PeriodFilter`, `ChangeLog` (bound to this application's log in
+  `src/components/audit/change-log.tsx`), `RunJobButton`, and in `server/` Umami, Gravatar and the login-error
+  route. The package's README lists them. Roles, sessions and the GraphQL client are the application's own.
 - Installing needs a token, even locally: `.npmrc` reads `NODE_AUTH_TOKEN` (a token with `read:packages`). CI uses
   `GITHUB_TOKEN`, and the image build gets it as the `npm_token` build secret.
 - Vitest inlines the package (`server.deps.inline`) so the mocks in the setup file reach it.
@@ -154,10 +159,10 @@ the package. `src/app/globals.css` adds only pdf.js's text layer rules to the pa
 
 ## Consent and visitor statistics
 
-The cookie banner is c15t (`src/components/consent-manager.client.tsx`) in offline mode with only the `necessary`
+The cookie banner is c15t (`@bloomper/fgv-web-ui/shell/consent-manager`) in offline mode with only the `necessary`
 category. Umami, self-hosted in `fgv-infra-deploy`, is reached server-side at `UMAMI_URL`: `src/app/stats/` serves the
-tracker and forwards events. `src/components/umami.tsx` renders nothing unless `UMAMI_URL` and `UMAMI_WEBSITE_ID` are
-both set, and drops query strings. Events go through `track()` (`src/utils/umami.ts`), enum values, counts and booleans
+tracker and forwards events. `@bloomper/fgv-web-ui/server/umami` renders nothing unless `UMAMI_URL` and `UMAMI_WEBSITE_ID` are
+both set, and drops query strings. Events go through `track()` (`@bloomper/fgv-web-ui/shell/track`), enum values, counts and booleans
 only: `access-request` (`files`), `arrangement-create`, `manuscript-create`, `version-publish` (`published`),
 `file-upload` (`instruments`), `share-link-create` (`versions`, `files`, `instruments`), `command-palette` (`target`, the entry's id), and `data-umami-event` on the
 download links.

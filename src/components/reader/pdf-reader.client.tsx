@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { Button, buttonVariants } from "@bloomper/fgv-web-ui/ui/button";
 import { Spinner } from "@bloomper/fgv-web-ui/ui/spinner";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 import { getPdfPage, openPdf, releaseCanvas, type RenderedPage, renderPage } from "./pdf.client";
 
 type View = "scroll" | "page";

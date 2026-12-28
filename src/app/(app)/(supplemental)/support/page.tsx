@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { SupportPage } from "@/components/support-page.client";
+import { SupportPage } from "@bloomper/fgv-web-ui/shell/support-page";
 
 export default async function Page() {
   await connection();

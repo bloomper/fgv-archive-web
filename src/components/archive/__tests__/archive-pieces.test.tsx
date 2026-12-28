@@ -41,7 +41,7 @@ vi.mock("next-intl/server", () => ({
   getLocale: async () => "sv",
 }));
 vi.mock("sonner", () => ({ toast: mocks.toast }));
-vi.mock("@/utils/umami", () => ({ track: vi.fn() }));
+vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track: vi.fn() }));
 vi.mock("@/app/(app)/actions.server", () => ({ accessRequestAction: mocks.accessRequestAction }));
 vi.mock("@/app/(app)/manage/actions.server", () => ({ createArrangementAction: mocks.createArrangementAction }));
 vi.mock("@/lib/admin/admin.server", () => ({ getShareLinks: mocks.getShareLinks }));
@@ -236,7 +236,9 @@ describe("an SVG file", () => {
   it("is shown as its own preview and opens as it is in a tab of its own", () => {
     render(
       <FileList
-        files={[archiveFile("s1", { extension: "svg", contentType: "image/svg+xml", pages: null, transposition: null })]}
+        files={[
+          archiveFile("s1", { extension: "svg", contentType: "image/svg+xml", pages: null, transposition: null }),
+        ]}
         place={{ share: "token" }}
       />
     );

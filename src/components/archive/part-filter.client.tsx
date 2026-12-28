@@ -7,7 +7,7 @@ import { Check, ChevronRight, X } from "lucide-react";
 import { Spinner } from "@bloomper/fgv-web-ui/ui/spinner";
 import { INSTRUMENT_GROUPS, localName, noteName, type Pitch, PITCHES } from "@/utils/music";
 import { partFilterFromParams, partFilterToPageQuery, type PartFilter } from "@/utils/filters";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 import { chipVariants } from "@bloomper/fgv-web-ui/shell/chips";
 
 type Instrument = { id: string; nameSv: string; nameEn: string; group: string; position: number };

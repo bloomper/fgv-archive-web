@@ -2,7 +2,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Lock, Search as SearchIcon } from "lucide-react";
-import { SubmitButton } from "@/components/submit-button.client";
+import { SubmitButton } from "@bloomper/fgv-web-ui/shell/submit-button";
 import {
   Empty,
   EmptyContent,

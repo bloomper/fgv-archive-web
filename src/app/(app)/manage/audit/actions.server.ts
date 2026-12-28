@@ -4,7 +4,13 @@ import { getAuditLog } from "@/lib/admin/admin.server";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyAction } from "@/utils/route.server";
 import { isAdmin } from "@/utils/auth";
-import { type AuditPage, type AuditSearch, auditSearchOf, toAuditFilter, toAuditRows } from "@/utils/audit";
+import {
+  type AuditPage,
+  type AuditSearch,
+  auditSearchOf,
+  toAuditFilter,
+  toAuditRows,
+} from "@bloomper/fgv-web-ui/shell/audit";
 import { auditLink } from "./links";
 
 const PATH = "/manage/audit";

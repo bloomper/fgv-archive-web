@@ -18,7 +18,7 @@ import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import type { ShareLinkInput } from "@/gql/graphql";
 import { createShareLinkAction } from "@/app/(app)/manage/actions.server";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 /**
  * Makes a share link for what is given (versions, files, or a spex' instruments and transpositions): a name saying who

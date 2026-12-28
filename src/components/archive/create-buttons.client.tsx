@@ -8,7 +8,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { createArrangementAction } from "@/app/(app)/manage/actions.server";
 import { versionEditHref } from "@/utils/links";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 /**
  * Creates the arrangement of a number, with its first version, and opens that version for uploading.

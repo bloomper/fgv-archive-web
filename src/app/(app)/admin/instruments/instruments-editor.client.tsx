@@ -13,7 +13,7 @@ import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { NativeSelect, NativeSelectOption } from "@bloomper/fgv-web-ui/ui/native-select";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { TranspositionPicker } from "@/components/editor/pickers.client";
-import { useServerState } from "@/hooks/use-server-state.client";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 import type { ActionResult } from "@/lib/graphql.server";
 import type { InstrumentGroup as Group } from "@/gql/graphql";
 import { formatTransposition, INSTRUMENT_GROUPS, localName, type Transposition } from "@/utils/music";
