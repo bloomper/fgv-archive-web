@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -7,6 +8,7 @@ import { buttonVariants } from "@bloomper/fgv-web-ui/ui/button";
 import { FileList, PartsByInstrument } from "@/components/archive/file-list";
 import { instrumentationText, VersionBadges, VersionFacts } from "@/components/archive/version-meta";
 import { AccessRequest } from "@/components/archive/access-request.client";
+import { ListenInSpexify } from "@/components/archive/listen-in-spexify";
 import { ParentActions } from "@/components/archive/parent-actions.client";
 import { PartFilterControls } from "@/components/archive/part-filter.client";
 import { getArrangement } from "@/lib/archive/archive.server";
@@ -22,7 +24,7 @@ import { Page } from "@bloomper/fgv-web-ui/shell/page-header";
 type Search = Record<string, string | string[] | undefined>;
 
 /**
- * An arrangement: the number, its versions side by side (key and modulations, instrumentation) so a singer can pick
+ * An arrangement: the number, with its recordings in Spexify, its versions side by side (key and modulations, instrumentation) so a singer can pick
  * one, and each version's files with its parts listed by instrument, narrowed by instruments and transpositions, with
  * downloads of a file, the version, all its parts or the chosen ones.
  */
@@ -79,6 +81,9 @@ export default async function ArrangementPage({
             {/* The number's credits are Spexipedia's (fgv-infra-deploy docs/data-ownership.md) */}
             {number.originalSong ? t("melody", { song: number.originalSong }) : null}
           </p>
+          <Suspense>
+            <ListenInSpexify numberId={number.id} />
+          </Suspense>
           {arrangement.description && (
             <p className="max-w-4xl text-pretty whitespace-pre-line">{arrangement.description}</p>
           )}

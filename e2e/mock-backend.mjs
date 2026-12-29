@@ -16,6 +16,14 @@ const PERSONAS = {
   admin: { sub: "p-admin", name: "Sara Admin", email: "sara.admin@example.org", roles: ["USER", "EDITOR", "ADMIN"] },
   editor: { sub: "p-editor", name: "Erik Redaktör", email: "erik@example.org", roles: ["USER", "EDITOR"] },
   user: { sub: "p-user", name: "Ulla Användare", email: "ulla@example.org", roles: ["USER"] },
+  // Also has access to Spexify
+  listener: {
+    sub: "p-listener",
+    name: "Lisa Lyssnare",
+    email: "lisa@example.org",
+    roles: ["USER"],
+    others: { "fgv-spexify": { roles: ["USER"] } },
+  },
   noaccess: { sub: "p-noaccess", name: "Nils Nekad", email: "nils@example.org", roles: [] },
 };
 const bySub = Object.fromEntries(Object.values(PERSONAS).map((persona) => [persona.sub, persona]));
@@ -250,6 +258,12 @@ function version(id, kind, parentId, label, extra = {}) {
   };
 }
 
+// Of Ali Baba, from Spexipedia
+const CHARACTERS = [
+  { id: uuidOf(151), name: "Ali Baba" },
+  { id: uuidOf(152), name: "Morgiana" },
+];
+
 function resetState() {
   const mv1 = uuidOf(501);
   const av1 = uuidOf(511);
@@ -387,6 +401,8 @@ function resetState() {
       file(631, av3, "Kärleksduetten partitur", { roleId: SCORE_ROLE }),
       file(632, av3, "Kärleksduetten trumpet", { instrumentIds: [TRUMPET], transposition: T("B_FLAT") }),
     ],
+    // Trashed on their own, and so hidden everywhere
+    trashedFiles: [],
     shareLinks: [
       {
         id: uuidOf(701),
@@ -683,10 +699,7 @@ function spexPage(persona, spex, parts) {
     ...spexCounts(persona, spex),
     revivals: SPEX.filter((other) => other.parentId === spex.id).map(brief),
     numbersInherited: spex.parentId !== null && state.numbers.some((number) => number.spexId === spex.parentId),
-    characters: [
-      { id: uuidOf(151), name: "Ali Baba" },
-      { id: uuidOf(152), name: "Morgiana" },
-    ].filter(() => familyOf(spex) === ALI_BABA.id),
+    characters: CHARACTERS.filter(() => familyOf(spex) === ALI_BABA.id),
     manuscripts: manuscriptsOfFamily(persona, spex),
     numbers,
     arrangements: numbers
@@ -813,7 +826,7 @@ function shareLinkView(link) {
         state.versions.find((v) => v.id === id)
       )
     ),
-    files: link.fileIds.map((id) => state.files.find((f) => f.id === id)),
+    files: link.fileIds.map((id) => state.files.find((f) => f.id === id)).filter(Boolean),
     downloads: link.downloads ? [{ count: link.downloads, file: sharedFilesOf(link)[0] }] : [],
     downloadCount: link.downloads,
   };
@@ -938,6 +951,16 @@ const resolvers = {
       instruments: sortedInstruments(),
     };
   },
+  // As the server: only for users with access to Spexify
+  SpexifyTracks: (persona, { numberId }) => ({
+    number: {
+      id: numberId,
+      spexifyTracks:
+        persona.others?.["fgv-spexify"] && numberId === uuidOf(101)
+          ? [{ trackId: uuidOf(902), albumId: uuidOf(901), albumTitle: "Ali Baba 1985" }]
+          : [],
+    },
+  }),
   Version: (persona, { id }) => {
     const v = state.versions.find((candidate) => candidate.id === id);
 
@@ -971,9 +994,12 @@ const resolvers = {
         manuscripts: state.manuscripts
           .filter((m) => hit(m.title) || hit(m.authors))
           .map((m) => manuscriptView(persona, m)),
-        numbers: state.numbers
-          .filter((n) => hit(n.title) || hit(n.originalSong) || hit(n.lyricist) || hit(n.composer))
-          .map((n) => numberView(persona, n)),
+        characters: CHARACTERS.filter((character) => hit(character.name)).map((character) => ({
+          ...character,
+          spex: brief(ALI_BABA),
+          manuscripts: manuscriptsOfFamily(persona, ALI_BABA),
+        })),
+        numbers: state.numbers.filter((n) => hit(n.title) || hit(n.originalSong)).map((n) => numberView(persona, n)),
         arrangements: state.arrangements
           .filter((a) => visibleVersions.some((v) => v.parentId === a.id && hit(v.arranger)))
           .map((a) => arrangementView(persona, a)),
@@ -1337,9 +1363,21 @@ const resolvers = {
     ids.forEach((id, index) => (state.files.find((f) => f.id === id).position = index));
     return { filesReorder: [] };
   },
-  FileDelete: (persona, { id }) => {
+  FileTrash: (persona, { id }) => {
     requireEditor(persona);
+    state.trashedFiles.push(...state.files.filter((f) => f.id === id));
     state.files = state.files.filter((f) => f.id !== id);
+    return { fileTrash: { id } };
+  },
+  FileRestore: (persona, { id }) => {
+    requireEditor(persona);
+    state.files.push(...state.trashedFiles.filter((f) => f.id === id));
+    state.trashedFiles = state.trashedFiles.filter((f) => f.id !== id);
+    return { fileRestore: { id } };
+  },
+  FileDelete: (persona, { id }) => {
+    requireAdmin(persona);
+    state.trashedFiles = state.trashedFiles.filter((f) => f.id !== id);
     return { fileDelete: null };
   },
   ShareLinkCreate: (persona, { input }) => {
@@ -1414,7 +1452,10 @@ const resolvers = {
     return {
       accessRequests: state.accessRequests
         .filter((request) => handled === null || handled === undefined || handled === Boolean(request.handledAt))
-        .map((request) => ({ ...request, files: request.fileIds.map((id) => state.files.find((f) => f.id === id)) })),
+        .map((request) => ({
+          ...request,
+          files: request.fileIds.map((id) => state.files.find((f) => f.id === id)).filter(Boolean),
+        })),
     };
   },
   AccessRequestHandle: (persona, { id, handled }) => {
@@ -1438,12 +1479,18 @@ const resolvers = {
         manuscripts: state.manuscripts.filter((m) => m.trashedAt).map((m) => manuscriptView(persona, m)),
         arrangements: state.arrangements.filter((a) => a.trashedAt).map((a) => arrangementView(persona, a)),
         versions: state.versions.filter((v) => v.trashedAt).map((v) => versionView(persona, v)),
+        files: state.trashedFiles.map((f) => {
+          const v = state.versions.find((candidate) => candidate.id === f.versionId);
+
+          return { file: fileView(persona, f, v), version: versionView(persona, v) };
+        }),
       },
     };
   },
   TrashEmpty: (persona) => {
     requireAdmin(persona);
     state.versions = state.versions.filter((v) => !v.trashedAt);
+    state.trashedFiles = [];
     return { trashEmpty: null };
   },
   AuditLog: (persona, { page = 0, size = 50, filter = {} }) => {
@@ -1812,7 +1859,7 @@ async function handleToken(body, res) {
           ...userClaims(persona),
           typ: "Bearer",
           azp: CLIENT_ID,
-          resource_access: { [CLIENT_ID]: { roles: persona.roles } },
+          resource_access: { [CLIENT_ID]: { roles: persona.roles }, ...persona.others },
         },
         "account"
       ),

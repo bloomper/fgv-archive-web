@@ -16,11 +16,12 @@ const appEnv: Record<string, string> = {
   UMAMI_WEBSITE_ID: "",
   SUPPORTED_LOCALES: "sv,en",
   DEFAULT_LOCALE: "sv",
-  // No other application in the switcher
+  // No other application in the switcher but Spexify
   SPEXREGISTER_WEB_URL: "",
   REVIVAL_WEB_URL: "",
   SPEXFLIX_WEB_URL: "",
-  SPEXIFY_WEB_URL: "",
+  // Only the listener has access to it
+  SPEXIFY_WEB_URL: "http://localhost:3002",
   SPEXGRAM_WEB_URL: "",
   SPEXIPEDIA_WEB_URL: "",
   ARCHIVE_WEB_URL: "",

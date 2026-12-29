@@ -214,6 +214,33 @@ test.describe("Reading", () => {
     await expect(filter.getByRole("button", { name: "Sång" })).toHaveCount(0);
   });
 
+  test("search finds a character and leads to the manuscript of its spex", async ({ page, loginAs }) => {
+    await loginAs("user");
+    await page.goto("/search?q=morgi");
+    const characters = page.getByRole("listitem").filter({ hasText: "Morgiana" });
+    await expect(page.getByRole("heading", { name: "Roller" })).toBeVisible();
+    await expect(characters).toContainText("Ali Baba 1985 · Manus: Ali Baba");
+    await characters.getByRole("link", { name: "Morgiana" }).click();
+    await expect(page).toHaveURL(new RegExp(`/manuscripts/${uuidOf(401)}`));
+  });
+
+  test("a user with access to Spexify gets a link to a number's recording there", async ({ page, loginAs }) => {
+    await loginAs("listener");
+    await page.goto(`/arrangements/${uuidOf(411)}`);
+    await expect(page.getByRole("link", { name: "Lyssna i Spexify: Ali Baba 1985" })).toHaveAttribute(
+      "href",
+      `http://localhost:3002/albums/${uuidOf(901)}`
+    );
+    // A number without a recording has no link, and neither has a user without access to Spexify
+    await page.goto(`/arrangements/${uuidOf(412)}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Kärleksduetten" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Lyssna i Spexify/ })).toHaveCount(0);
+    await loginAs("user");
+    await page.goto(`/arrangements/${uuidOf(411)}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Ouvertyr" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Lyssna i Spexify/ })).toHaveCount(0);
+  });
+
   test("search by a key typed in Swedish", async ({ page, loginAs }) => {
     await loginAs("user");
     await page.goto("/search");

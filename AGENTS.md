@@ -122,6 +122,13 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   asks `fileGuess` for each dropped file, uploads it at once, and lets the editor correct the role, instruments (ordered,
   `InstrumentsPicker`), desk and transposition before `fileAdd`; a new part's transposition follows its first
   instrument's default until the editor picks one.
+- **Trash** (`/manage/trash`): documents, arrangements, versions and single files. Editors move and restore, only admins
+  delete for good. `FileManager`'s trash button moves a file there (`trashFileAction`); the server then hides it from
+  every query, so nothing else in the web knows about trashed files.
+- **Listen in Spexify** (`ListenInSpexify` on an arrangement): one link per album in `Number.spexifyTracks`, to
+  `<SPEXIFY_WEB_URL>/albums/<id>`, only when `getApplications` has Spexify, i.e. the user has access to it. It is a query
+  and a Suspense boundary of its own, so a slow Spexify never holds the page up.
+- **Search hits on characters** lead to the spex' only document, or to the spex with its documents listed.
 - **A spex' parts** (`/spex/[id]/parts`) list, per arrangement, `Arrangement.partsVersion(usedIn: <spex>)`: the version
   the zip takes, chosen by the server with the zip's own rule. Don't choose it in the web.
 - **Share links** are shown once, right after they are made (`ShareLinkButton`), from a version, the spex page (each
@@ -165,7 +172,7 @@ tracker and forwards events. `@bloomper/fgv-web-ui/server/umami` renders nothing
 both set, and drops query strings. Events go through `track()` (`@bloomper/fgv-web-ui/shell/track`), enum values, counts and booleans
 only: `access-request` (`files`), `arrangement-create`, `manuscript-create`, `version-publish` (`published`),
 `file-upload` (`instruments`), `share-link-create` (`versions`, `files`, `instruments`), `command-palette` (`target`, the entry's id), and `data-umami-event` on the
-download links.
+download links and on `listen-in-spexify`.
 
 ## Application switcher
 
@@ -178,7 +185,7 @@ download links.
   metadata, key, share links, numbers), share links (logged out), admin, language, mobile (375 px, no sideways scroll).
   The mock backend keeps state per test (reset automatically), implements tus, byte ranges and the share endpoints, and
   makes small PDFs itself; `mock.state()` lets a spec check what the web sent. Personas: `admin`, `editor`, `user`,
-  `noaccess`.
+  `listener` (a user with access to Spexify too), `noaccess`.
 - Call `hydrated(page, selector)` before `setInputFiles`: a file chosen before React hydrates the input is lost.
 - Unit tests in `__tests__/` beside the code. All test data is fictitious.
 - Cache Components keeps visited routes mounted but hidden, so prefer role queries, and use `{exact: true}` for labels

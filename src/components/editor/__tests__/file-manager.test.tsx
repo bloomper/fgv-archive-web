@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   uploadFile: vi.fn(),
   actions: {
     addFileAction: vi.fn(),
-    deleteFileAction: vi.fn(),
+    trashFileAction: vi.fn(),
     fileGuessAction: vi.fn(),
     reorderFilesAction: vi.fn(),
     replaceFileAction: vi.fn(),
@@ -230,7 +230,7 @@ describe("FileManager", () => {
     expect(mocks.actions.reorderFilesAction).toHaveBeenCalledTimes(2);
   });
 
-  it("replaces and deletes files", async () => {
+  it("replaces and trashes files", async () => {
     manager();
     await userEvent.click(screen.getByRole("button", { name: `replace:${JSON.stringify({ title: "Fil f1" })}` }));
     const replaceInput = document.querySelector("input[aria-hidden]") as HTMLInputElement;
@@ -245,12 +245,12 @@ describe("FileManager", () => {
     await waitFor(() => expect(mocks.toast.error).toHaveBeenCalledWith("offline"));
 
     mocks.dialogs.confirm.mockResolvedValueOnce(false);
-    await userEvent.click(screen.getByRole("button", { name: `deleteOf:${JSON.stringify({ title: "Fil f2" })}` }));
-    expect(mocks.actions.deleteFileAction).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: `deleteOf:${JSON.stringify({ title: "Fil f2" })}` }));
-    await waitFor(() => expect(mocks.actions.deleteFileAction).toHaveBeenCalledWith("f2"));
-    mocks.actions.deleteFileAction.mockResolvedValueOnce({ ok: false, message: "Nej" });
-    await userEvent.click(screen.getByRole("button", { name: `deleteOf:${JSON.stringify({ title: "Fil f2" })}` }));
+    await userEvent.click(screen.getByRole("button", { name: `trashOf:${JSON.stringify({ title: "Fil f2" })}` }));
+    expect(mocks.actions.trashFileAction).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: `trashOf:${JSON.stringify({ title: "Fil f2" })}` }));
+    await waitFor(() => expect(mocks.actions.trashFileAction).toHaveBeenCalledWith("f2", true));
+    mocks.actions.trashFileAction.mockResolvedValueOnce({ ok: false, message: "Nej" });
+    await userEvent.click(screen.getByRole("button", { name: `trashOf:${JSON.stringify({ title: "Fil f2" })}` }));
     await waitFor(() => expect(mocks.toast.error).toHaveBeenCalledWith("Nej"));
   });
 

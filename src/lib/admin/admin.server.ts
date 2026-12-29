@@ -21,6 +21,14 @@ const TrashQuery = graphql(`
                 manuscript { id title spex { ...SpexBrief } }
                 arrangement { id number { id title spex { ...SpexBrief } } }
             }
+            files {
+                file { id title }
+                version {
+                    id label
+                    manuscript { id title spex { ...SpexBrief } }
+                    arrangement { id number { id title spex { ...SpexBrief } } }
+                }
+            }
         }
     }
 `);

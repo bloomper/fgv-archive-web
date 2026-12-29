@@ -2,7 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { graphql } from "@/gql";
-import { runQuery } from "@/lib/graphql.server";
+import { GraphQLRequestError, runQuery } from "@/lib/graphql.server";
 import type { KeyInput, MissingFilter, PartFilter, SpexFilter } from "@/gql/graphql";
 
 const MeQuery = graphql(`
@@ -105,6 +105,12 @@ const ArrangementQuery = graphql(`
     }
 `);
 
+const SpexifyTracksQuery = graphql(`
+    query SpexifyTracks($numberId: ID!) {
+        number(id: $numberId) { id spexifyTracks { trackId albumId albumTitle } }
+    }
+`);
+
 const VersionQuery = graphql(`
     query Version($id: ID!) {
         version(id: $id) {
@@ -138,6 +144,7 @@ const SearchQuery = graphql(`
         search(q: $q, parts: $parts, key: $key) {
             spex { ...SpexBrief }
             manuscripts { id title authors spex { ...SpexBrief } }
+            characters { id name spex { ...SpexBrief } manuscripts { id title kind { id name position } } }
             numbers { id title position originalSong spex { ...SpexBrief } arrangement { id } }
             arrangements { id description number { id title position spex { ...SpexBrief } } }
             versions {
@@ -210,6 +217,17 @@ export const getSpexArrangements = async (id: string, parts: PartFilter | null) 
   runQuery(SpexArrangementsQuery, { id, parts });
 export const getManuscript = async (id: string) => (await runQuery(ManuscriptQuery, { id }))?.manuscript ?? null;
 export const getArrangement = async (id: string, parts: PartFilter | null) => runQuery(ArrangementQuery, { id, parts });
+/** The number's published recordings in Spexify; none when they cannot be had, since the page works without them. */
+export const getSpexifyTracks = async (numberId: string) => {
+  try {
+    return (await runQuery(SpexifyTracksQuery, { numberId }))?.number?.spexifyTracks ?? [];
+  } catch (error) {
+    if (error instanceof GraphQLRequestError) {
+      return [];
+    }
+    throw error;
+  }
+};
 export const getVersion = async (id: string) => (await runQuery(VersionQuery, { id }))?.version ?? null;
 export const getFile = async (id: string) => (await runQuery(FileQuery, { id }))?.file ?? null;
 export const getFileVersion = async (id: string) => (await runQuery(FileVersionQuery, { id }))?.version ?? null;
