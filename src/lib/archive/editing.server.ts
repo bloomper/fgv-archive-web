@@ -70,6 +70,8 @@ const FileReplace = graphql(
 const FilesReorder = graphql(
   `mutation FilesReorder($versionId: ID!, $ids: [ID!]!) { filesReorder(versionId: $versionId, ids: $ids) { id } }`
 );
+const FileTrash = graphql(`mutation FileTrash($id: ID!) { fileTrash(id: $id) { id } }`);
+const FileRestore = graphql(`mutation FileRestore($id: ID!) { fileRestore(id: $id) { id } }`);
 const FileDelete = graphql(`mutation FileDelete($id: ID!) { fileDelete(id: $id) }`);
 const FileGuessQuery = graphql(`
     query FileGuess($versionId: ID!, $name: String!) {
@@ -143,6 +145,8 @@ export const fileAdd = async (input: FileAddInput) => (await runMutation(FileAdd
 export const fileUpdate = (id: string, input: FileInput) => runMutation(FileUpdate, { id, input });
 export const fileReplace = (id: string, uploadId: string) => runMutation(FileReplace, { id, uploadId });
 export const filesReorder = (versionId: string, ids: string[]) => runMutation(FilesReorder, { versionId, ids });
+export const fileTrash = (id: string) => runMutation(FileTrash, { id });
+export const fileRestore = (id: string) => runMutation(FileRestore, { id });
 export const fileDelete = (id: string) => runMutation(FileDelete, { id });
 export const fileGuess = async (versionId: string, name: string) =>
   (await runQuery(FileGuessQuery, { versionId, name }))?.fileGuess;

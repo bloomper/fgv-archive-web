@@ -19,10 +19,10 @@ import { ShareLinkButton } from "@/components/archive/share-link-dialog.client";
 import { uploadFile } from "@/components/upload/tus.client";
 import {
   addFileAction,
-  deleteFileAction,
   fileGuessAction,
   reorderFilesAction,
   replaceFileAction,
+  trashFileAction,
   updateFileAction,
 } from "@/app/(app)/manage/actions.server";
 import { formatBytes } from "@/utils/links";
@@ -181,7 +181,7 @@ function MetaFields({
 /**
  * A version's files for editors: upload by dragging files here or choosing them (resumable, in chunks), with the role,
  * instruments, desk and transposition guessed from each name and editable before the file is added; edit, reorder by
- * dragging, replace and delete the files; and share chosen files with a link.
+ * dragging, replace and trash the files; and share chosen files with a link.
  */
 export function FileManager({
   versionId,
@@ -367,17 +367,17 @@ export function FileManager({
   const remove = async (file: ManagedFile) => {
     if (
       await dialogs.confirm({
-        title: t("deleteTitle", { title: file.title }),
-        description: t("deleteText"),
-        confirmLabel: t("delete"),
+        title: t("trashTitle", { title: file.title }),
+        description: t("trashText"),
+        confirmLabel: t("toTrash"),
         destructive: true,
       })
     ) {
       startTransition(async () => {
-        const result = await deleteFileAction(file.id);
+        const result = await trashFileAction(file.id, true);
 
         if (result.ok) {
-          toast.success(t("deleted"));
+          toast.success(t("trashed"));
           router.refresh();
         } else {
           toast.error(result.message);
@@ -638,7 +638,7 @@ export function FileManager({
                   <Button
                     size="icon-sm"
                     variant="ghost"
-                    aria-label={t("deleteOf", { title: file.title })}
+                    aria-label={t("trashOf", { title: file.title })}
                     onClick={() => remove(file)}
                   >
                     <Trash2 />

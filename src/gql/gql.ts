@@ -14,7 +14,7 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
-    "\n    query Trash {\n        trash {\n            manuscripts { id title spex { ...SpexBrief } versions { id } }\n            arrangements { id number { id title position spex { ...SpexBrief } } versions { id } }\n            versions {\n                id kind label lastModifiedAt createdAt\n                manuscript { id title spex { ...SpexBrief } }\n                arrangement { id number { id title spex { ...SpexBrief } } }\n            }\n        }\n    }\n": typeof types.TrashDocument,
+    "\n    query Trash {\n        trash {\n            manuscripts { id title spex { ...SpexBrief } versions { id } }\n            arrangements { id number { id title position spex { ...SpexBrief } } versions { id } }\n            versions {\n                id kind label lastModifiedAt createdAt\n                manuscript { id title spex { ...SpexBrief } }\n                arrangement { id number { id title spex { ...SpexBrief } } }\n            }\n            files {\n                file { id title }\n                version {\n                    id label\n                    manuscript { id title spex { ...SpexBrief } }\n                    arrangement { id number { id title spex { ...SpexBrief } } }\n                }\n            }\n        }\n    }\n": typeof types.TrashDocument,
     "\n    query AuditLog($page: Int, $size: Int, $filter: AuditFilter) {\n        auditLog(page: $page, size: $size, filter: $filter) {\n            totalCount page size\n            entries { id at actorId actorName action entityType entityId summary }\n        }\n    }\n": typeof types.AuditLogDocument,
     "\n    query AuditActors { auditActors { id name } }\n": typeof types.AuditActorsDocument,
     "\n    query Settings {\n        settings { welcomeSv welcomeEn maxUploadMb manuscriptRestricted arrangementRestricted maxShareLinkMonths accessRequestRecipients }\n    }\n": typeof types.SettingsDocument,
@@ -83,6 +83,8 @@ type Documents = {
     "mutation FileReplace($id: ID!, $uploadId: String!) { fileReplace(id: $id, uploadId: $uploadId) { id } }": typeof types.FileReplaceDocument,
     "mutation FilesReorder($versionId: ID!, $ids: [ID!]!) { filesReorder(versionId: $versionId, ids: $ids) { id } }": typeof types.FilesReorderDocument,
     "mutation FileDelete($id: ID!) { fileDelete(id: $id) }": typeof types.FileDeleteDocument,
+    "mutation FileTrash($id: ID!) { fileTrash(id: $id) { id } }": typeof types.FileTrashDocument,
+    "mutation FileRestore($id: ID!) { fileRestore(id: $id) { id } }": typeof types.FileRestoreDocument,
     "\n    query FileGuess($versionId: ID!, $name: String!) {\n        fileGuess(versionId: $versionId, name: $name) {\n            title desk\n            role { id }\n            instruments { id }\n            transposition { pitch octave }\n        }\n    }\n": typeof types.FileGuessDocument,
     "mutation ShareLinkCreate($input: ShareLinkInput!) { shareLinkCreate(input: $input) { token shareLink { id name expiresAt } } }": typeof types.ShareLinkCreateDocument,
     "mutation ShareLinkExtend($id: ID!, $months: Int!) { shareLinkExtend(id: $id, months: $months) { id expiresAt } }": typeof types.ShareLinkExtendDocument,
@@ -99,7 +101,7 @@ type Documents = {
     "\n    query SharedView($token: String!, $parts: PartFilter) {\n        sharedView(token: $token) {\n            name status createdByName expiresAt transpositions\n            spex { id title year categoryName }\n            instruments { ...InstrumentBrief }\n            versions {\n                id kind title label numberPosition originalSong authors arranger tempo duration date notes\n                spex { id title year categoryName }\n                usedIn { id title year categoryName }\n                key { tonic mode }\n                modulations { tonic mode }\n                instrumentation { count instrument { ...InstrumentBrief } }\n                files(parts: $parts) { ...FileFields }\n                allFiles: files { id instruments { ...InstrumentBrief } transposition { pitch octave } }\n            }\n        }\n    }\n": typeof types.SharedViewDocument,
 };
 const documents: Documents = {
-    "\n    query Trash {\n        trash {\n            manuscripts { id title spex { ...SpexBrief } versions { id } }\n            arrangements { id number { id title position spex { ...SpexBrief } } versions { id } }\n            versions {\n                id kind label lastModifiedAt createdAt\n                manuscript { id title spex { ...SpexBrief } }\n                arrangement { id number { id title spex { ...SpexBrief } } }\n            }\n        }\n    }\n": types.TrashDocument,
+    "\n    query Trash {\n        trash {\n            manuscripts { id title spex { ...SpexBrief } versions { id } }\n            arrangements { id number { id title position spex { ...SpexBrief } } versions { id } }\n            versions {\n                id kind label lastModifiedAt createdAt\n                manuscript { id title spex { ...SpexBrief } }\n                arrangement { id number { id title spex { ...SpexBrief } } }\n            }\n            files {\n                file { id title }\n                version {\n                    id label\n                    manuscript { id title spex { ...SpexBrief } }\n                    arrangement { id number { id title spex { ...SpexBrief } } }\n                }\n            }\n        }\n    }\n": types.TrashDocument,
     "\n    query AuditLog($page: Int, $size: Int, $filter: AuditFilter) {\n        auditLog(page: $page, size: $size, filter: $filter) {\n            totalCount page size\n            entries { id at actorId actorName action entityType entityId summary }\n        }\n    }\n": types.AuditLogDocument,
     "\n    query AuditActors { auditActors { id name } }\n": types.AuditActorsDocument,
     "\n    query Settings {\n        settings { welcomeSv welcomeEn maxUploadMb manuscriptRestricted arrangementRestricted maxShareLinkMonths accessRequestRecipients }\n    }\n": types.SettingsDocument,
@@ -169,6 +171,8 @@ const documents: Documents = {
     "mutation FilesReorder($versionId: ID!, $ids: [ID!]!) { filesReorder(versionId: $versionId, ids: $ids) { id } }": types.FilesReorderDocument,
     "mutation FileDelete($id: ID!) { fileDelete(id: $id) }": types.FileDeleteDocument,
     "\n    query FileGuess($versionId: ID!, $name: String!) {\n        fileGuess(versionId: $versionId, name: $name) {\n            title desk\n            role { id }\n            instruments { id }\n            transposition { pitch octave }\n        }\n    }\n": types.FileGuessDocument,
+    "mutation FileTrash($id: ID!) { fileTrash(id: $id) { id } }": types.FileTrashDocument,
+    "mutation FileRestore($id: ID!) { fileRestore(id: $id) { id } }": types.FileRestoreDocument,
     "mutation ShareLinkCreate($input: ShareLinkInput!) { shareLinkCreate(input: $input) { token shareLink { id name expiresAt } } }": types.ShareLinkCreateDocument,
     "mutation ShareLinkExtend($id: ID!, $months: Int!) { shareLinkExtend(id: $id, months: $months) { id expiresAt } }": types.ShareLinkExtendDocument,
     "mutation ShareLinkRename($id: ID!, $name: String!) { shareLinkRename(id: $id, name: $name) { id name } }": types.ShareLinkRenameDocument,
@@ -201,7 +205,7 @@ export function graphql(source: string): unknown;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query Trash {\n        trash {\n            manuscripts { id title spex { ...SpexBrief } versions { id } }\n            arrangements { id number { id title position spex { ...SpexBrief } } versions { id } }\n            versions {\n                id kind label lastModifiedAt createdAt\n                manuscript { id title spex { ...SpexBrief } }\n                arrangement { id number { id title spex { ...SpexBrief } } }\n            }\n        }\n    }\n"): (typeof documents)["\n    query Trash {\n        trash {\n            manuscripts { id title spex { ...SpexBrief } versions { id } }\n            arrangements { id number { id title position spex { ...SpexBrief } } versions { id } }\n            versions {\n                id kind label lastModifiedAt createdAt\n                manuscript { id title spex { ...SpexBrief } }\n                arrangement { id number { id title spex { ...SpexBrief } } }\n            }\n        }\n    }\n"];
+export function graphql(source: "\n    query Trash {\n        trash {\n            manuscripts { id title spex { ...SpexBrief } versions { id } }\n            arrangements { id number { id title position spex { ...SpexBrief } } versions { id } }\n            versions {\n                id kind label lastModifiedAt createdAt\n                manuscript { id title spex { ...SpexBrief } }\n                arrangement { id number { id title spex { ...SpexBrief } } }\n            }\n            files {\n                file { id title }\n                version {\n                    id label\n                    manuscript { id title spex { ...SpexBrief } }\n                    arrangement { id number { id title spex { ...SpexBrief } } }\n                }\n            }\n        }\n    }\n"): (typeof documents)["\n    query Trash {\n        trash {\n            manuscripts { id title spex { ...SpexBrief } versions { id } }\n            arrangements { id number { id title position spex { ...SpexBrief } } versions { id } }\n            versions {\n                id kind label lastModifiedAt createdAt\n                manuscript { id title spex { ...SpexBrief } }\n                arrangement { id number { id title spex { ...SpexBrief } } }\n            }\n            files {\n                file { id title }\n                version {\n                    id label\n                    manuscript { id title spex { ...SpexBrief } }\n                    arrangement { id number { id title spex { ...SpexBrief } } }\n                }\n            }\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -476,6 +480,14 @@ export function graphql(source: "mutation FilesReorder($versionId: ID!, $ids: [I
 export function graphql(source: "mutation FileDelete($id: ID!) { fileDelete(id: $id) }"): (typeof documents)["mutation FileDelete($id: ID!) { fileDelete(id: $id) }"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "mutation FileTrash($id: ID!) { fileTrash(id: $id) { id } }"): (typeof documents)["mutation FileTrash($id: ID!) { fileTrash(id: $id) { id } }"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "mutation FileRestore($id: ID!) { fileRestore(id: $id) { id } }"): (typeof documents)["mutation FileRestore($id: ID!) { fileRestore(id: $id) { id } }"];
  */
 export function graphql(source: "\n    query FileGuess($versionId: ID!, $name: String!) {\n        fileGuess(versionId: $versionId, name: $name) {\n            title desk\n            role { id }\n            instruments { id }\n            transposition { pitch octave }\n        }\n    }\n"): (typeof documents)["\n    query FileGuess($versionId: ID!, $name: String!) {\n        fileGuess(versionId: $versionId, name: $name) {\n            title desk\n            role { id }\n            instruments { id }\n            transposition { pitch octave }\n        }\n    }\n"];
 /**

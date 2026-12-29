@@ -81,6 +81,37 @@ test.describe("Editing", () => {
     ]);
   });
 
+  test("an editor moves a file to the trash and restores it; an admin deletes it for good", async ({
+    page,
+    loginAs,
+  }) => {
+    const edit = `/versions/${uuidOf(511)}/edit`;
+
+    await loginAs("editor");
+    await page.goto(edit);
+    await page.getByRole("button", { name: "Lägg Trombon i papperskorgen" }).click();
+    await answerDialog(page, "Lägg i papperskorgen");
+    await expect(page.getByRole("button", { name: "Lägg Trombon i papperskorgen" })).toHaveCount(0);
+
+    await page.goto("/manage/trash");
+    const row = page.getByRole("listitem").filter({ hasText: "Trombon" });
+    await expect(row).toContainText("Ouvertyr, Original");
+    // Only an admin deletes for good
+    await expect(row.getByRole("button", { name: "Radera Trombon för gott" })).toHaveCount(0);
+    await row.getByRole("button", { name: "Återställ Trombon" }).click();
+    await expect(page.getByText("Papperskorgen är tom.")).toBeVisible();
+    await page.goto(edit);
+    await page.getByRole("button", { name: "Lägg Trombon i papperskorgen" }).click();
+    await answerDialog(page, "Lägg i papperskorgen");
+    await expect(page.getByRole("button", { name: "Lägg Trombon i papperskorgen" })).toHaveCount(0);
+
+    await loginAs("admin");
+    await page.goto("/manage/trash");
+    await page.getByRole("button", { name: "Radera Trombon för gott" }).click();
+    await answerDialog(page, "Radera");
+    await expect(page.getByText("Papperskorgen är tom.")).toBeVisible();
+  });
+
   test("an editor sets a version's key with modulations", async ({ page, loginAs }) => {
     await loginAs("editor");
     await page.goto(`/versions/${uuidOf(512)}/edit`);

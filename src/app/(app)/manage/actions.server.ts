@@ -332,9 +332,17 @@ export async function reorderFilesAction(versionId: string, ids: string[]) {
   });
 }
 
-export async function deleteFileAction(id: string) {
+export async function trashFileAction(id: string, trashed: boolean) {
   requireId(id);
   return editor(async () => {
+    await (trashed ? editing.fileTrash(id) : editing.fileRestore(id));
+    return null;
+  });
+}
+
+export async function deleteFileAction(id: string) {
+  requireId(id);
+  return admin(async () => {
     await editing.fileDelete(id);
     return null;
   });

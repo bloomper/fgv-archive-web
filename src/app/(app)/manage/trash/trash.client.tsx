@@ -9,14 +9,38 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import type { ActionResult } from "@/lib/graphql.server";
 import {
+  deleteFileAction,
   deleteParentAction,
   deleteVersionAction,
   emptyTrashAction,
+  trashFileAction,
   trashParentAction,
   trashVersionAction,
 } from "@/app/(app)/manage/actions.server";
 
-type Kind = "MANUSCRIPT" | "ARRANGEMENT" | "VERSION";
+type Kind = "MANUSCRIPT" | "ARRANGEMENT" | "VERSION" | "FILE";
+
+function restore(kind: Kind, id: string) {
+  switch (kind) {
+    case "VERSION":
+      return trashVersionAction(id, false);
+    case "FILE":
+      return trashFileAction(id, false);
+    default:
+      return trashParentAction(kind, id, false);
+  }
+}
+
+function deleteForGood(kind: Kind, id: string) {
+  switch (kind) {
+    case "VERSION":
+      return deleteVersionAction(id);
+    case "FILE":
+      return deleteFileAction(id);
+    default:
+      return deleteParentAction(kind, id);
+  }
+}
 
 /**
  * Restores an item from the trash; admins also delete it for good, with its files.
@@ -45,12 +69,7 @@ export function TrashActions({ kind, id, title, admin }: { kind: Kind; id: strin
         variant="outline"
         disabled={pending}
         aria-label={t("restoreOf", { title })}
-        onClick={() =>
-          run(
-            () => (kind === "VERSION" ? trashVersionAction(id, false) : trashParentAction(kind, id, false)),
-            t("restored")
-          )
-        }
+        onClick={() => run(() => restore(kind, id), t("restored"))}
       >
         <Undo2 /> {t("restore")}
       </Button>
@@ -64,12 +83,12 @@ export function TrashActions({ kind, id, title, admin }: { kind: Kind; id: strin
             if (
               await dialogs.confirm({
                 title: t("deleteTitle", { title }),
-                description: t("deleteText"),
+                description: t(kind === "FILE" ? "deleteFileText" : "deleteText"),
                 confirmLabel: t("delete"),
                 destructive: true,
               })
             ) {
-              run(() => (kind === "VERSION" ? deleteVersionAction(id) : deleteParentAction(kind, id)), t("deleted"));
+              run(() => deleteForGood(kind, id), t("deleted"));
             }
           }}
         >

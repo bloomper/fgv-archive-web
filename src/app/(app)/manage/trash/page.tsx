@@ -10,15 +10,16 @@ import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /**
- * What is in the trash: manuscripts and arrangements (with their versions) and versions trashed on their own. Files stay
- * until an admin empties the trash or deletes an item.
+ * What is in the trash: manuscripts and arrangements (with their versions), and versions and files trashed on their own.
+ * Files stay until an admin empties the trash or deletes an item.
  */
 export default async function TrashPage() {
   return withPolicyPage(Policies.editor.requireEditor, async (authz) => {
     const t = await getTranslations("Trash");
     const trash = await getTrash();
     const admin = isAdmin(authz.roles);
-    const empty = !trash || trash.manuscripts.length + trash.arrangements.length + trash.versions.length === 0;
+    const empty =
+      !trash || trash.manuscripts.length + trash.arrangements.length + trash.versions.length + trash.files.length === 0;
     const list = "divide-y overflow-hidden rounded-lg border bg-card";
     const row = "link-row flex flex-wrap items-center justify-between gap-2 px-3 py-2";
 
@@ -127,6 +128,43 @@ export default async function TrashPage() {
                           kind="VERSION"
                           id={version.id}
                           title={`${title}, ${version.label}`}
+                          admin={admin}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+            {trash.files.length > 0 && (
+              <section className="space-y-2">
+                <h2 className="text-lg font-semibold">{t("files")}</h2>
+                <ul className={list}>
+                  {trash.files.map(({ file, version }) => {
+                    const parent = version.manuscript?.title ?? version.arrangement?.number.title ?? "";
+                    const spex = version.manuscript?.spex ?? version.arrangement?.number.spex;
+
+                    return (
+                      <li
+                        key={file.id}
+                        className={row}
+                      >
+                        <span>
+                          <Link
+                            href={versionEditHref(version.id)}
+                            className="row-link font-medium"
+                          >
+                            {file.title}
+                          </Link>
+                          <span className="text-muted-foreground text-sm">
+                            {" "}
+                            · {[`${parent}, ${version.label}`, spexName(spex)].filter(Boolean).join(" · ")}
+                          </span>
+                        </span>
+                        <TrashActions
+                          kind="FILE"
+                          id={file.id}
+                          title={file.title}
                           admin={admin}
                         />
                       </li>

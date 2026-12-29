@@ -401,6 +401,8 @@ function resetState() {
         versionIds: [mv1, av1, av3],
         fileIds: [],
         spexId: null,
+    // Trashed on their own, and so hidden everywhere
+    trashedFiles: [],
         instrumentIds: [],
         transpositions: [],
         downloads: 3,
@@ -813,7 +815,7 @@ function shareLinkView(link) {
         state.versions.find((v) => v.id === id)
       )
     ),
-    files: link.fileIds.map((id) => state.files.find((f) => f.id === id)),
+    files: link.fileIds.map((id) => state.files.find((f) => f.id === id)).filter(Boolean),
     downloads: link.downloads ? [{ count: link.downloads, file: sharedFilesOf(link)[0] }] : [],
     downloadCount: link.downloads,
   };
@@ -1337,7 +1339,7 @@ const resolvers = {
     ids.forEach((id, index) => (state.files.find((f) => f.id === id).position = index));
     return { filesReorder: [] };
   },
-  FileDelete: (persona, { id }) => {
+  FileTrash: (persona, { id }) => {
     requireEditor(persona);
     state.files = state.files.filter((f) => f.id !== id);
     return { fileDelete: null };
@@ -1363,7 +1365,19 @@ const resolvers = {
       transpositions: input.transpositions ?? [],
       downloads: 0,
     };
+    state.trashedFiles.push(...state.files.filter((f) => f.id === id));
 
+    return { fileTrash: { id } };
+  },
+  FileRestore: (persona, { id }) => {
+    requireEditor(persona);
+    state.files.push(...state.trashedFiles.filter((f) => f.id === id));
+    state.trashedFiles = state.trashedFiles.filter((f) => f.id !== id);
+    return { fileRestore: { id } };
+  },
+  FileDelete: (persona, { id }) => {
+    requireAdmin(persona);
+    state.trashedFiles = state.trashedFiles.filter((f) => f.id !== id);
     state.shareLinks.unshift(link);
     audit(persona, "SHARE", "SHARE_LINK", link.id, `Delade ${link.name}`);
     return { shareLinkCreate: { token, shareLink: shareLinkView(link) } };
@@ -1414,7 +1428,10 @@ const resolvers = {
     return {
       accessRequests: state.accessRequests
         .filter((request) => handled === null || handled === undefined || handled === Boolean(request.handledAt))
-        .map((request) => ({ ...request, files: request.fileIds.map((id) => state.files.find((f) => f.id === id)) })),
+        .map((request) => ({
+          ...request,
+          files: request.fileIds.map((id) => state.files.find((f) => f.id === id)).filter(Boolean),
+        })),
     };
   },
   AccessRequestHandle: (persona, { id, handled }) => {
@@ -1462,12 +1479,18 @@ const resolvers = {
   Settings: () => ({ settings: state.settings }),
   SettingsUpdate: (persona, { input }) => {
     requireAdmin(persona);
+        files: state.trashedFiles.map((f) => {
+          const v = state.versions.find((candidate) => candidate.id === f.versionId);
+
+          return { file: fileView(persona, f, v), version: versionView(persona, v) };
+        }),
     Object.assign(state.settings, input);
     return { settingsUpdate: state.settings };
   },
   Storage: (persona) => {
     requireAdmin(persona);
     return {
+    state.trashedFiles = [];
       storage: {
         filesBytes: 12_500_000,
         previewsBytes: 800_000,
