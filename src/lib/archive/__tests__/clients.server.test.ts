@@ -47,6 +47,15 @@ describe("the GraphQL clients", () => {
   });
 });
 
+describe("recordings in Spexify", () => {
+  it("are none when the API refuses, since the page works without them", async () => {
+    runQuery.mockRejectedValueOnce(new GraphQLRequestError("INTERNAL_ERROR", "x"));
+    expect(await archive.getSpexifyTracks("n1")).toEqual([]);
+    runQuery.mockRejectedValueOnce(new TypeError("x"));
+    await expect(archive.getSpexifyTracks("n1")).rejects.toThrow("x");
+  });
+});
+
 describe("share links", () => {
   const fetchMock = vi.fn();
 

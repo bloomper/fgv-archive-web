@@ -16,6 +16,14 @@ const PERSONAS = {
   admin: { sub: "p-admin", name: "Sara Admin", email: "sara.admin@example.org", roles: ["USER", "EDITOR", "ADMIN"] },
   editor: { sub: "p-editor", name: "Erik Redaktör", email: "erik@example.org", roles: ["USER", "EDITOR"] },
   user: { sub: "p-user", name: "Ulla Användare", email: "ulla@example.org", roles: ["USER"] },
+  // Also has access to Spexify
+  listener: {
+    sub: "p-listener",
+    name: "Lisa Lyssnare",
+    email: "lisa@example.org",
+    roles: ["USER"],
+    others: { "fgv-spexify": { roles: ["USER"] } },
+  },
   noaccess: { sub: "p-noaccess", name: "Nils Nekad", email: "nils@example.org", roles: [] },
 };
 const bySub = Object.fromEntries(Object.values(PERSONAS).map((persona) => [persona.sub, persona]));
@@ -250,6 +258,12 @@ function version(id, kind, parentId, label, extra = {}) {
   };
 }
 
+// Of Ali Baba, from Spexipedia
+const CHARACTERS = [
+  { id: uuidOf(151), name: "Ali Baba" },
+  { id: uuidOf(152), name: "Morgiana" },
+];
+
 function resetState() {
   const mv1 = uuidOf(501);
   const av1 = uuidOf(511);
@@ -258,12 +272,6 @@ function resetState() {
 
   state = {
     nextId: 1000,
-// Of Ali Baba, from Spexipedia
-const CHARACTERS = [
-  { id: uuidOf(151), name: "Ali Baba" },
-  { id: uuidOf(152), name: "Morgiana" },
-];
-
     instruments: INSTRUMENTS.map((instrument, index) => ({ ...instrument, position: index + 1 })),
     roles: ROLES.map((role, index) => ({ ...role, position: index + 1 })),
     kinds: KINDS.map((kind, index) => ({ ...kind, aliases: [...kind.aliases], position: index + 1, retired: false })),
@@ -393,6 +401,8 @@ const CHARACTERS = [
       file(631, av3, "Kärleksduetten partitur", { roleId: SCORE_ROLE }),
       file(632, av3, "Kärleksduetten trumpet", { instrumentIds: [TRUMPET], transposition: T("B_FLAT") }),
     ],
+    // Trashed on their own, and so hidden everywhere
+    trashedFiles: [],
     shareLinks: [
       {
         id: uuidOf(701),
@@ -407,8 +417,6 @@ const CHARACTERS = [
         versionIds: [mv1, av1, av3],
         fileIds: [],
         spexId: null,
-    // Trashed on their own, and so hidden everywhere
-    trashedFiles: [],
         instrumentIds: [],
         transpositions: [],
         downloads: 3,
@@ -943,6 +951,16 @@ const resolvers = {
       instruments: sortedInstruments(),
     };
   },
+  // As the server: only for users with access to Spexify
+  SpexifyTracks: (persona, { numberId }) => ({
+    number: {
+      id: numberId,
+      spexifyTracks:
+        persona.others?.["fgv-spexify"] && numberId === uuidOf(101)
+          ? [{ trackId: uuidOf(902), albumId: uuidOf(901), albumTitle: "Ali Baba 1985" }]
+          : [],
+    },
+  }),
   Version: (persona, { id }) => {
     const v = state.versions.find((candidate) => candidate.id === id);
 
@@ -1347,7 +1365,19 @@ const resolvers = {
   },
   FileTrash: (persona, { id }) => {
     requireEditor(persona);
+    state.trashedFiles.push(...state.files.filter((f) => f.id === id));
     state.files = state.files.filter((f) => f.id !== id);
+    return { fileTrash: { id } };
+  },
+  FileRestore: (persona, { id }) => {
+    requireEditor(persona);
+    state.files.push(...state.trashedFiles.filter((f) => f.id === id));
+    state.trashedFiles = state.trashedFiles.filter((f) => f.id !== id);
+    return { fileRestore: { id } };
+  },
+  FileDelete: (persona, { id }) => {
+    requireAdmin(persona);
+    state.trashedFiles = state.trashedFiles.filter((f) => f.id !== id);
     return { fileDelete: null };
   },
   ShareLinkCreate: (persona, { input }) => {
@@ -1371,19 +1401,7 @@ const resolvers = {
       transpositions: input.transpositions ?? [],
       downloads: 0,
     };
-    state.trashedFiles.push(...state.files.filter((f) => f.id === id));
 
-    return { fileTrash: { id } };
-  },
-  FileRestore: (persona, { id }) => {
-    requireEditor(persona);
-    state.files.push(...state.trashedFiles.filter((f) => f.id === id));
-    state.trashedFiles = state.trashedFiles.filter((f) => f.id !== id);
-    return { fileRestore: { id } };
-  },
-  FileDelete: (persona, { id }) => {
-    requireAdmin(persona);
-    state.trashedFiles = state.trashedFiles.filter((f) => f.id !== id);
     state.shareLinks.unshift(link);
     audit(persona, "SHARE", "SHARE_LINK", link.id, `Delade ${link.name}`);
     return { shareLinkCreate: { token, shareLink: shareLinkView(link) } };
@@ -1461,12 +1479,18 @@ const resolvers = {
         manuscripts: state.manuscripts.filter((m) => m.trashedAt).map((m) => manuscriptView(persona, m)),
         arrangements: state.arrangements.filter((a) => a.trashedAt).map((a) => arrangementView(persona, a)),
         versions: state.versions.filter((v) => v.trashedAt).map((v) => versionView(persona, v)),
+        files: state.trashedFiles.map((f) => {
+          const v = state.versions.find((candidate) => candidate.id === f.versionId);
+
+          return { file: fileView(persona, f, v), version: versionView(persona, v) };
+        }),
       },
     };
   },
   TrashEmpty: (persona) => {
     requireAdmin(persona);
     state.versions = state.versions.filter((v) => !v.trashedAt);
+    state.trashedFiles = [];
     return { trashEmpty: null };
   },
   AuditLog: (persona, { page = 0, size = 50, filter = {} }) => {
@@ -1485,18 +1509,12 @@ const resolvers = {
   Settings: () => ({ settings: state.settings }),
   SettingsUpdate: (persona, { input }) => {
     requireAdmin(persona);
-        files: state.trashedFiles.map((f) => {
-          const v = state.versions.find((candidate) => candidate.id === f.versionId);
-
-          return { file: fileView(persona, f, v), version: versionView(persona, v) };
-        }),
     Object.assign(state.settings, input);
     return { settingsUpdate: state.settings };
   },
   Storage: (persona) => {
     requireAdmin(persona);
     return {
-    state.trashedFiles = [];
       storage: {
         filesBytes: 12_500_000,
         previewsBytes: 800_000,
@@ -1841,7 +1859,7 @@ async function handleToken(body, res) {
           ...userClaims(persona),
           typ: "Bearer",
           azp: CLIENT_ID,
-          resource_access: { [CLIENT_ID]: { roles: persona.roles } },
+          resource_access: { [CLIENT_ID]: { roles: persona.roles }, ...persona.others },
         },
         "account"
       ),

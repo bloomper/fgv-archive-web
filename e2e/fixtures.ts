@@ -1,7 +1,7 @@
 import { expect, type Page, test as base } from "@playwright/test";
 import { MOCK_URL } from "./constants";
 
-type Persona = "admin" | "editor" | "user" | "noaccess";
+type Persona = "admin" | "editor" | "user" | "listener" | "noaccess";
 
 let logins = 0;
 

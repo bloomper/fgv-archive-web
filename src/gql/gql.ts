@@ -47,6 +47,7 @@ type Documents = {
     "\n    query SpexArrangements($id: ID!, $parts: PartFilter) {\n        spex(id: $id) {\n            ...SpexBrief\n            arrangements(parts: $parts) {\n                id\n                number { id position title }\n                partsVersion(usedIn: $id) { id label files(parts: $parts) { ...FileFields } }\n            }\n        }\n        instruments { ...InstrumentBrief }\n    }\n": typeof types.SpexArrangementsDocument,
     "\n    query Manuscript($id: ID!) {\n        manuscript(id: $id) {\n            id spexId title authors description trashed createdAt book volume publishedYear\n            kind { id name retired book }\n            songs { position numberId title textOnly number { id title position spex { ...SpexBrief } } }\n            spex { ...SpexBrief revivals { ...SpexBrief } }\n            versions {\n                ...VersionFields\n                files { ...FileFields }\n                usedIn { id numbers { id position title arrangement { id } } }\n            }\n        }\n    }\n": typeof types.ManuscriptDocument,
     "\n    query Arrangement($id: ID!, $parts: PartFilter) {\n        arrangement(id: $id) {\n            id numberId description trashed createdAt\n            number { id spexId position title originalSong spex { ...SpexBrief original { ...SpexBrief } revivals { ...SpexBrief } } }\n            versions {\n                ...VersionFields\n                files(parts: $parts) { ...FileFields }\n                allFiles: files { id role { id } instruments { id } transposition { pitch octave } }\n            }\n        }\n        instruments { ...InstrumentBrief }\n    }\n": typeof types.ArrangementDocument,
+    "\n    query SpexifyTracks($numberId: ID!) {\n        number(id: $numberId) { id spexifyTracks { trackId albumId albumTitle } }\n    }\n": typeof types.SpexifyTracksDocument,
     "\n    query Version($id: ID!) {\n        version(id: $id) {\n            ...VersionFields\n            files { ...FileFields }\n            manuscript { id title spexId spex { ...SpexBrief revivals { ...SpexBrief } } }\n            arrangement { id number { id title position spexId spex { ...SpexBrief original { ...SpexBrief } revivals { ...SpexBrief } } } }\n        }\n    }\n": typeof types.VersionDocument,
     "\n    query File($id: ID!) {\n        file(id: $id) { ...FileFields }\n    }\n": typeof types.FileDocument,
     "\n    query FileVersion($id: ID!) {\n        version(id: $id) {\n            id kind parentId label canOpen restricted\n            files { id title pages canOpen contentType extension }\n            manuscript { id title spex { ...SpexBrief } }\n            arrangement { id number { id title position spex { ...SpexBrief } } }\n        }\n    }\n": typeof types.FileVersionDocument,
@@ -82,9 +83,9 @@ type Documents = {
     "mutation FileUpdate($id: ID!, $input: FileInput!) { fileUpdate(id: $id, input: $input) { id } }": typeof types.FileUpdateDocument,
     "mutation FileReplace($id: ID!, $uploadId: String!) { fileReplace(id: $id, uploadId: $uploadId) { id } }": typeof types.FileReplaceDocument,
     "mutation FilesReorder($versionId: ID!, $ids: [ID!]!) { filesReorder(versionId: $versionId, ids: $ids) { id } }": typeof types.FilesReorderDocument,
-    "mutation FileDelete($id: ID!) { fileDelete(id: $id) }": typeof types.FileDeleteDocument,
     "mutation FileTrash($id: ID!) { fileTrash(id: $id) { id } }": typeof types.FileTrashDocument,
     "mutation FileRestore($id: ID!) { fileRestore(id: $id) { id } }": typeof types.FileRestoreDocument,
+    "mutation FileDelete($id: ID!) { fileDelete(id: $id) }": typeof types.FileDeleteDocument,
     "\n    query FileGuess($versionId: ID!, $name: String!) {\n        fileGuess(versionId: $versionId, name: $name) {\n            title desk\n            role { id }\n            instruments { id }\n            transposition { pitch octave }\n        }\n    }\n": typeof types.FileGuessDocument,
     "mutation ShareLinkCreate($input: ShareLinkInput!) { shareLinkCreate(input: $input) { token shareLink { id name expiresAt } } }": typeof types.ShareLinkCreateDocument,
     "mutation ShareLinkExtend($id: ID!, $months: Int!) { shareLinkExtend(id: $id, months: $months) { id expiresAt } }": typeof types.ShareLinkExtendDocument,
@@ -134,6 +135,7 @@ const documents: Documents = {
     "\n    query SpexArrangements($id: ID!, $parts: PartFilter) {\n        spex(id: $id) {\n            ...SpexBrief\n            arrangements(parts: $parts) {\n                id\n                number { id position title }\n                partsVersion(usedIn: $id) { id label files(parts: $parts) { ...FileFields } }\n            }\n        }\n        instruments { ...InstrumentBrief }\n    }\n": types.SpexArrangementsDocument,
     "\n    query Manuscript($id: ID!) {\n        manuscript(id: $id) {\n            id spexId title authors description trashed createdAt book volume publishedYear\n            kind { id name retired book }\n            songs { position numberId title textOnly number { id title position spex { ...SpexBrief } } }\n            spex { ...SpexBrief revivals { ...SpexBrief } }\n            versions {\n                ...VersionFields\n                files { ...FileFields }\n                usedIn { id numbers { id position title arrangement { id } } }\n            }\n        }\n    }\n": types.ManuscriptDocument,
     "\n    query Arrangement($id: ID!, $parts: PartFilter) {\n        arrangement(id: $id) {\n            id numberId description trashed createdAt\n            number { id spexId position title originalSong spex { ...SpexBrief original { ...SpexBrief } revivals { ...SpexBrief } } }\n            versions {\n                ...VersionFields\n                files(parts: $parts) { ...FileFields }\n                allFiles: files { id role { id } instruments { id } transposition { pitch octave } }\n            }\n        }\n        instruments { ...InstrumentBrief }\n    }\n": types.ArrangementDocument,
+    "\n    query SpexifyTracks($numberId: ID!) {\n        number(id: $numberId) { id spexifyTracks { trackId albumId albumTitle } }\n    }\n": types.SpexifyTracksDocument,
     "\n    query Version($id: ID!) {\n        version(id: $id) {\n            ...VersionFields\n            files { ...FileFields }\n            manuscript { id title spexId spex { ...SpexBrief revivals { ...SpexBrief } } }\n            arrangement { id number { id title position spexId spex { ...SpexBrief original { ...SpexBrief } revivals { ...SpexBrief } } } }\n        }\n    }\n": types.VersionDocument,
     "\n    query File($id: ID!) {\n        file(id: $id) { ...FileFields }\n    }\n": types.FileDocument,
     "\n    query FileVersion($id: ID!) {\n        version(id: $id) {\n            id kind parentId label canOpen restricted\n            files { id title pages canOpen contentType extension }\n            manuscript { id title spex { ...SpexBrief } }\n            arrangement { id number { id title position spex { ...SpexBrief } } }\n        }\n    }\n": types.FileVersionDocument,
@@ -169,10 +171,10 @@ const documents: Documents = {
     "mutation FileUpdate($id: ID!, $input: FileInput!) { fileUpdate(id: $id, input: $input) { id } }": types.FileUpdateDocument,
     "mutation FileReplace($id: ID!, $uploadId: String!) { fileReplace(id: $id, uploadId: $uploadId) { id } }": types.FileReplaceDocument,
     "mutation FilesReorder($versionId: ID!, $ids: [ID!]!) { filesReorder(versionId: $versionId, ids: $ids) { id } }": types.FilesReorderDocument,
-    "mutation FileDelete($id: ID!) { fileDelete(id: $id) }": types.FileDeleteDocument,
-    "\n    query FileGuess($versionId: ID!, $name: String!) {\n        fileGuess(versionId: $versionId, name: $name) {\n            title desk\n            role { id }\n            instruments { id }\n            transposition { pitch octave }\n        }\n    }\n": types.FileGuessDocument,
     "mutation FileTrash($id: ID!) { fileTrash(id: $id) { id } }": types.FileTrashDocument,
     "mutation FileRestore($id: ID!) { fileRestore(id: $id) { id } }": types.FileRestoreDocument,
+    "mutation FileDelete($id: ID!) { fileDelete(id: $id) }": types.FileDeleteDocument,
+    "\n    query FileGuess($versionId: ID!, $name: String!) {\n        fileGuess(versionId: $versionId, name: $name) {\n            title desk\n            role { id }\n            instruments { id }\n            transposition { pitch octave }\n        }\n    }\n": types.FileGuessDocument,
     "mutation ShareLinkCreate($input: ShareLinkInput!) { shareLinkCreate(input: $input) { token shareLink { id name expiresAt } } }": types.ShareLinkCreateDocument,
     "mutation ShareLinkExtend($id: ID!, $months: Int!) { shareLinkExtend(id: $id, months: $months) { id expiresAt } }": types.ShareLinkExtendDocument,
     "mutation ShareLinkRename($id: ID!, $name: String!) { shareLinkRename(id: $id, name: $name) { id name } }": types.ShareLinkRenameDocument,
@@ -337,6 +339,10 @@ export function graphql(source: "\n    query Arrangement($id: ID!, $parts: PartF
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n    query SpexifyTracks($numberId: ID!) {\n        number(id: $numberId) { id spexifyTracks { trackId albumId albumTitle } }\n    }\n"): (typeof documents)["\n    query SpexifyTracks($numberId: ID!) {\n        number(id: $numberId) { id spexifyTracks { trackId albumId albumTitle } }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n    query Version($id: ID!) {\n        version(id: $id) {\n            ...VersionFields\n            files { ...FileFields }\n            manuscript { id title spexId spex { ...SpexBrief revivals { ...SpexBrief } } }\n            arrangement { id number { id title position spexId spex { ...SpexBrief original { ...SpexBrief } revivals { ...SpexBrief } } } }\n        }\n    }\n"): (typeof documents)["\n    query Version($id: ID!) {\n        version(id: $id) {\n            ...VersionFields\n            files { ...FileFields }\n            manuscript { id title spexId spex { ...SpexBrief revivals { ...SpexBrief } } }\n            arrangement { id number { id title position spexId spex { ...SpexBrief original { ...SpexBrief } revivals { ...SpexBrief } } } }\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -477,17 +483,17 @@ export function graphql(source: "mutation FilesReorder($versionId: ID!, $ids: [I
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "mutation FileDelete($id: ID!) { fileDelete(id: $id) }"): (typeof documents)["mutation FileDelete($id: ID!) { fileDelete(id: $id) }"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
 export function graphql(source: "mutation FileTrash($id: ID!) { fileTrash(id: $id) { id } }"): (typeof documents)["mutation FileTrash($id: ID!) { fileTrash(id: $id) { id } }"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "mutation FileRestore($id: ID!) { fileRestore(id: $id) { id } }"): (typeof documents)["mutation FileRestore($id: ID!) { fileRestore(id: $id) { id } }"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "mutation FileDelete($id: ID!) { fileDelete(id: $id) }"): (typeof documents)["mutation FileDelete($id: ID!) { fileDelete(id: $id) }"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n    query FileGuess($versionId: ID!, $name: String!) {\n        fileGuess(versionId: $versionId, name: $name) {\n            title desk\n            role { id }\n            instruments { id }\n            transposition { pitch octave }\n        }\n    }\n"): (typeof documents)["\n    query FileGuess($versionId: ID!, $name: String!) {\n        fileGuess(versionId: $versionId, name: $name) {\n            title desk\n            role { id }\n            instruments { id }\n            transposition { pitch octave }\n        }\n    }\n"];
 /**

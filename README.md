@@ -71,7 +71,7 @@ The look (logo, favicon and colours) is FGV's, shared with Spexregister, Nyupps√
    | `API_GRAPHQL_ENDPOINT` | Spexarkiv Server's GraphQL endpoint; its file, zip, share and upload endpoints share the origin |
    | `SPEXREGISTER_WEB_URL` | Spexregister, for the application switcher in the header                                        |
    | `REVIVAL_WEB_URL`      | Nyupps√§ttning, for the application switcher                                                     |
-   | `SPEXIFY_WEB_URL`      | Spexify, for the application switcher                                                           |
+   | `SPEXIFY_WEB_URL`      | Spexify, for the application switcher and *Listen in Spexify* on arrangements                   |
    | `SPEXFLIX_WEB_URL`     | Spexflix, for the application switcher                                                          |
    | `SPEXGRAM_WEB_URL`     | Spexgram, for the application switcher                                                          |
    | `SPEXIPEDIA_WEB_URL`   | Spexipedia, for the application switcher                                                        |
