@@ -27,9 +27,48 @@ type Search = Record<string, string | string[] | undefined>;
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
 
+type CharacterHit = NonNullable<Awaited<ReturnType<typeof search>>>["search"]["characters"][number];
+
 /**
- * Search across titles, authors, arrangers, original songs and numbers, and the text of the files, whose hits show
- * the page they are on and open the reader there; narrowed by instruments and transpositions, and by key ("Bb", "Ess-dur",
+ * A character, leading to the manuscript of its spex; when the spex has several documents, or none, to the spex, with
+ * the documents listed.
+ */
+function CharacterRow({ character, className }: { character: CharacterHit; className: string }) {
+  const manuscripts = [...character.manuscripts].sort((a, b) => a.kind.position - b.kind.position);
+  const only = manuscripts.length === 1 ? manuscripts[0] : null;
+
+  return (
+    <li className={className}>
+      <Link
+        href={only ? manuscriptHref(only.id) : spexHref(character.spex.id)}
+        className="row-link font-medium"
+      >
+        {character.name}
+      </Link>
+      <span className="text-muted-foreground text-sm">
+        {" "}
+        · {[spexName(character.spex), only && `${only.kind.name}: ${only.title}`].filter(Boolean).join(" · ")}
+      </span>
+      {manuscripts.length > 1 && (
+        <span className="flex flex-wrap gap-x-3 text-sm">
+          {manuscripts.map((manuscript) => (
+            <Link
+              key={manuscript.id}
+              href={manuscriptHref(manuscript.id)}
+              className="text-link hover:text-link/80"
+            >
+              {manuscript.kind.name}: {manuscript.title}
+            </Link>
+          ))}
+        </span>
+      )}
+    </li>
+  );
+}
+
+/**
+ * Search across titles, authors, arrangers, original songs, characters and numbers, and the text of the files, whose
+ * hits show the page they are on and open the reader there; narrowed by instruments and transpositions, and by key ("Bb", "Ess-dur",
  * "f#m" are all understood). The filter offers only instruments that some part the caller sees carries.
  */
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Search> }) {
@@ -57,6 +96,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     const total = found
       ? found.spex.length +
         found.manuscripts.length +
+        found.characters.length +
         found.numbers.length +
         found.arrangements.length +
         found.versions.length +
@@ -211,6 +251,21 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                         · {[spexName(manuscript.spex), manuscript.authors].filter(Boolean).join(" · ")}
                       </span>
                     </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {found.characters.length > 0 && (
+              <section className="space-y-2">
+                <h2 className={heading}>{t("characters")}</h2>
+                <ul className={list}>
+                  {found.characters.map((character) => (
+                    <CharacterRow
+                      key={character.id}
+                      character={character}
+                      className={row}
+                    />
                   ))}
                 </ul>
               </section>

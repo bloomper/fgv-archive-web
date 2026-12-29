@@ -144,6 +144,7 @@ const SearchQuery = graphql(`
                 id label key { tonic mode } modulations { tonic mode } arranger
                 arrangement { id number { id title position spex { ...SpexBrief } } }
             }
+            characters { id name spex { ...SpexBrief } manuscripts { id title kind { id name position } } }
             textHits {
                 page snippet
                 file { id title canOpen role { id nameSv nameEn } instruments { ...InstrumentBrief } transposition { pitch octave } }

@@ -258,6 +258,12 @@ function resetState() {
 
   state = {
     nextId: 1000,
+// Of Ali Baba, from Spexipedia
+const CHARACTERS = [
+  { id: uuidOf(151), name: "Ali Baba" },
+  { id: uuidOf(152), name: "Morgiana" },
+];
+
     instruments: INSTRUMENTS.map((instrument, index) => ({ ...instrument, position: index + 1 })),
     roles: ROLES.map((role, index) => ({ ...role, position: index + 1 })),
     kinds: KINDS.map((kind, index) => ({ ...kind, aliases: [...kind.aliases], position: index + 1, retired: false })),
@@ -685,10 +691,7 @@ function spexPage(persona, spex, parts) {
     ...spexCounts(persona, spex),
     revivals: SPEX.filter((other) => other.parentId === spex.id).map(brief),
     numbersInherited: spex.parentId !== null && state.numbers.some((number) => number.spexId === spex.parentId),
-    characters: [
-      { id: uuidOf(151), name: "Ali Baba" },
-      { id: uuidOf(152), name: "Morgiana" },
-    ].filter(() => familyOf(spex) === ALI_BABA.id),
+    characters: CHARACTERS.filter(() => familyOf(spex) === ALI_BABA.id),
     manuscripts: manuscriptsOfFamily(persona, spex),
     numbers,
     arrangements: numbers
@@ -973,9 +976,12 @@ const resolvers = {
         manuscripts: state.manuscripts
           .filter((m) => hit(m.title) || hit(m.authors))
           .map((m) => manuscriptView(persona, m)),
-        numbers: state.numbers
-          .filter((n) => hit(n.title) || hit(n.originalSong) || hit(n.lyricist) || hit(n.composer))
-          .map((n) => numberView(persona, n)),
+        characters: CHARACTERS.filter((character) => hit(character.name)).map((character) => ({
+          ...character,
+          spex: brief(ALI_BABA),
+          manuscripts: manuscriptsOfFamily(persona, ALI_BABA),
+        })),
+        numbers: state.numbers.filter((n) => hit(n.title) || hit(n.originalSong)).map((n) => numberView(persona, n)),
         arrangements: state.arrangements
           .filter((a) => visibleVersions.some((v) => v.parentId === a.id && hit(v.arranger)))
           .map((a) => arrangementView(persona, a)),
