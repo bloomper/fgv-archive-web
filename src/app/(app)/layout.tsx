@@ -15,6 +15,7 @@ import { LanguageToggle } from "@bloomper/fgv-web-ui/shell/toggles";
 import { DialogsProvider } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { requireUser } from "@/utils/auth.server";
 import { hasAccess, RETURN_TO_HEADER, silentLoginHref, SSO_CHECKED_COOKIE } from "@/utils/auth";
+import { SpexipediaAddress } from "@bloomper/fgv-web-ui/server/spexipedia-address";
 import { Umami } from "@bloomper/fgv-web-ui/server/umami";
 import { getDocumentKinds } from "@/lib/archive/archive.server";
 import { menuKinds } from "@/utils/document-kinds";
@@ -81,6 +82,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </main>
         <React.Suspense>
           <Umami />
+          <SpexipediaAddress />
         </React.Suspense>
       </div>
     );
@@ -129,6 +131,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </DialogsProvider>
       <React.Suspense>
         <Umami />
+        <SpexipediaAddress />
       </React.Suspense>
     </div>
   );
